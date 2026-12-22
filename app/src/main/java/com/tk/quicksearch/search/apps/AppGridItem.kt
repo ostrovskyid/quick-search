@@ -106,6 +106,13 @@ internal fun AppGridItem(
     val appIconSurfaceSize = DesignTokens.AppIconSize * sizeScale
     val indicatorAlpha by rememberPredictedSubmitIndicatorAlpha(isPredicted)
     val showTopResultIndicator = indicatorAlpha > 0f
+    // Super Compact cells are too narrow to give up label width to the highlight.
+    val indicatorHorizontalPadding =
+            if (showTopResultIndicator && !LocalSuperCompactActive.current) {
+                TopResultIndicatorHorizontalPadding
+            } else {
+                0.dp
+            }
     val isDraggable = onPinnedDragStart != null && onPinnedDrag != null && onPinnedDragEnd != null
     var isLocalDragging by remember { mutableStateOf(false) }
     var isHeld by remember { mutableStateOf(false) }
@@ -199,8 +206,8 @@ internal fun AppGridItem(
                                     appState.showAppLabel -> FlatResultTileBottomPadding
                                     else -> FlatResultTileTopPadding
                                 },
-                        start = if (showTopResultIndicator) TopResultIndicatorHorizontalPadding else 0.dp,
-                        end = if (showTopResultIndicator) TopResultIndicatorHorizontalPadding else 0.dp,
+                        start = indicatorHorizontalPadding,
+                        end = indicatorHorizontalPadding,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,

@@ -1,7 +1,10 @@
 package com.tk.quicksearch.search.deviceSettings
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -45,13 +48,12 @@ import com.tk.quicksearch.search.searchScreen.SearchScreenConstants
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import com.tk.quicksearch.shared.util.hapticConfirm
 
-private const val ROW_MIN_HEIGHT = 52
 private const val ICON_SIZE = 24
 
 @Composable
@@ -126,6 +128,7 @@ fun DeviceSettingsResultsSection(
                                         ),
                         ) {
                                 val segmentCount = displayRows.size + if (cardState.shouldShowExpandButton) 1 else 0
+                                val inlineMore = inlineMoreAction(cardState.shouldShowExpandButton, R.string.action_expand_more_device_settings, onExpandClick)
                                 val segmented = segmentedRowsActive()
                                 Column(
                                         modifier =
@@ -159,6 +162,7 @@ fun DeviceSettingsResultsSection(
                                                         count = slot.count + trailingSegments,
                                                         cornerIndex = slot.cornerIndex,
                                                         cornerCount = slot.cornerCount?.plus(trailingSegments),
+                                                        inlineMore = inlineMore,
                                                 ) {
                                                 SettingResultRow(
                                                         shortcut = shortcut,
@@ -190,7 +194,7 @@ fun DeviceSettingsResultsSection(
 
                                         if (cardState.shouldShowExpandButton && segmented) {
                                                 ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick)
-                                        } else if (cardState.shouldShowExpandButton) {
+                                        } else if (cardState.shouldShowExpandButton && inlineMore == null) {
                                                 ExpandButtonDivider(showWallpaperBackground)
                                                 ExpandButton(
                                                         onClick = onExpandClick,
@@ -235,7 +239,7 @@ internal fun SettingResultRow(
         Row(
                 modifier =
                         Modifier.fillMaxWidth()
-                                .heightIn(min = ROW_MIN_HEIGHT.dp)
+                                .heightIn(min = resultRowMinHeight())
                                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                                 .combinedClickable(
                                         role = Role.Button,
@@ -266,7 +270,7 @@ internal fun SettingResultRow(
 
                 Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+                        verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
                 ) {
                         Text(
                                 text = rememberQueryHighlightedText(shortcut.title),

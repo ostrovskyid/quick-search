@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.startup
 
+import com.tk.quicksearch.search.apps.SuperCompactGrid
 import com.tk.quicksearch.search.models.AppInfo
 import com.tk.quicksearch.search.searchHistory.RecentSearchEntry
 import com.tk.quicksearch.search.searchHistory.RecentSearchItem
@@ -13,7 +14,7 @@ class StartupHomeSurfaceSnapshotTest {
         val snapshot =
             StartupHomeSurfaceSnapshot(
                 pinnedApps = (0 until 60).map(::app),
-                recentApps = (0 until 40).map(::app),
+                recentApps = (0 until 80).map(::app),
                 recentItems =
                     (0 until 40).map { index ->
                         RecentSearchItem.Query(RecentSearchEntry.Query("query $index"))
@@ -21,8 +22,16 @@ class StartupHomeSurfaceSnapshotTest {
             ).bounded()
 
         assertEquals(50, snapshot.pinnedApps.size)
-        assertEquals(24, snapshot.recentApps.size)
+        assertEquals(54, snapshot.recentApps.size)
         assertEquals(30, snapshot.recentItems.size)
+    }
+
+    @Test
+    fun bounded_keepsEnoughRecentAppsForTheLargestSuperCompactGrid() {
+        val gridSize = SuperCompactGrid.MAX_ROWS * SuperCompactGrid.MAX_COLUMNS
+        val snapshot = StartupHomeSurfaceSnapshot(recentApps = (0 until gridSize).map(::app)).bounded()
+
+        assertEquals(gridSize, snapshot.recentApps.size)
     }
 
     @Test

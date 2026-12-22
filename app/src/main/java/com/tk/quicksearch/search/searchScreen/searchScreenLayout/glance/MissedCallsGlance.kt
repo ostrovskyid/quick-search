@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.searchScreen.searchScreenLayout.glance
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -111,7 +112,7 @@ internal fun MissedCallsRow(
                         tint = MaterialTheme.colorScheme.error,
                     )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing())) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,

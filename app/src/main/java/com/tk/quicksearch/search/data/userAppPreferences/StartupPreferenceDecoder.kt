@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.data.userAppPreferences
 
+import com.tk.quicksearch.search.apps.SuperCompactGrid
 import com.tk.quicksearch.search.appSettings.readBooleanSettings
 import com.tk.quicksearch.search.apps.AppIconShape
 import com.tk.quicksearch.search.apps.AppSuggestionTabType
@@ -116,6 +117,11 @@ internal fun decodeStartupPreferences(
         maskUnsupportedIconPackIcons = boolean(UiPreferences.KEY_ICON_PACK_UNSUPPORTED_ICON_MASK_ENABLED, true),
         phoneAppGridColumns = allPrefs[UiPreferences.KEY_PHONE_APP_GRID_COLUMNS] as? Int
             ?: UiPreferences.DEFAULT_PHONE_APP_GRID_COLUMNS,
+        superCompactGrid = SuperCompactGrid(
+            enabled = boolean(UiPreferences.KEY_SUPER_COMPACT_ENABLED),
+            rows = allPrefs[UiPreferences.KEY_SUPER_COMPACT_ROWS] as? Int ?: SuperCompactGrid.DEFAULT_ROWS,
+            columns = allPrefs[UiPreferences.KEY_SUPER_COMPACT_COLUMNS] as? Int ?: SuperCompactGrid.DEFAULT_COLUMNS,
+        ).normalized(),
         appIconSizeStep = allPrefs[UiPreferences.KEY_APP_ICON_SIZE_STEP] as? Int
             ?: UiPreferences.DEFAULT_APP_ICON_SIZE_STEP,
     )

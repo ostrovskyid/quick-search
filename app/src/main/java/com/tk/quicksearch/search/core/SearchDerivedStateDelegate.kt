@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.core
 
+import com.tk.quicksearch.search.apps.effectivePhoneAppGridColumns
+import com.tk.quicksearch.search.apps.homeAppRowCount
 import com.tk.quicksearch.search.apps.AppIconShape
 import com.tk.quicksearch.search.apps.AppSuggestionSelector
 import com.tk.quicksearch.search.contacts.models.ContactActionProvider
@@ -50,9 +52,12 @@ internal class SearchDerivedStateDelegate(
     private val messagingHandler get() = handlersProvider().messagingHandler
     private val secondarySearchOrchestrator get() = handlersProvider().secondarySearchOrchestrator
 
-    fun getGridItemCount(): Int =
-        SearchScreenConstants.ROW_COUNT *
-            getAppGridColumns(applicationProvider(), configStateProvider().phoneAppGridColumns)
+    fun getGridItemCount(): Int {
+        val config = configStateProvider()
+        // Also limits app search results, whose own row count can be larger than a one-row Home grid.
+        return maxOf(SearchScreenConstants.ROW_COUNT, config.homeAppRowCount) *
+            getAppGridColumns(applicationProvider(), config.effectivePhoneAppGridColumns)
+    }
 
     fun getSearchableAppsSnapshot(): List<AppInfo> {
         val cachedApps = cachedAllSearchableAppsProvider()

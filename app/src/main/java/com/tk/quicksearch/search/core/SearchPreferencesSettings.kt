@@ -121,6 +121,8 @@ internal fun SearchPreferencesDelegate.setCardLayoutEnabled(enabled: Boolean) {
             preferenceSetter = userPreferences::setCardLayoutEnabled,
             stateUpdater = {
                 updateUiState { state -> state.copy(cardLayoutEnabled = it) }
+                // Super Compact Mode comes and goes with compact layout and can need more suggestions.
+                refreshAppSuggestions()
             },
         )
         if (!layoutChanged) return

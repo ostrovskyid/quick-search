@@ -1,10 +1,13 @@
 package com.tk.quicksearch.search.appShortcuts
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.settings.settingsDetailScreen.SettingsDetailType
 import com.tk.quicksearch.search.appSettings.AppSettingsTarget
 import com.tk.quicksearch.shared.ui.theme.AppShapes
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -79,7 +82,7 @@ import com.tk.quicksearch.search.searchScreen.PredictedSubmitTarget
 import com.tk.quicksearch.search.searchScreen.SearchScreenConstants
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.ui.theme.AppColors
@@ -88,7 +91,6 @@ import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import com.tk.quicksearch.shared.util.hapticConfirm
 import com.tk.quicksearch.shared.util.cachedDefaultHomeAppStatus
 
-private const val ROW_MIN_HEIGHT = 52
 private const val ICON_SIZE = 32
 private const val OVERRIDE_ICON_SIZE = 26
 
@@ -233,6 +235,7 @@ private fun AppShortcutsCardContent(
         showPinnedItemMenu: Boolean,
 ) {
         val segmentCount = displayShortcuts.size + if (shouldShowExpandButton) 1 else 0
+        val inlineMore = inlineMoreAction(shouldShowExpandButton, R.string.action_expand_more_shortcuts, onExpandClick)
         val segmented = segmentedRowsActive()
         Column(
                 modifier =
@@ -259,6 +262,7 @@ private fun AppShortcutsCardContent(
                                         count = slot.count + trailingSegments,
                                         cornerIndex = slot.cornerIndex,
                                         cornerCount = slot.cornerCount?.plus(trailingSegments),
+                                        inlineMore = inlineMore,
                                 ) {
                                 AppShortcutRow(
                                         shortcut = shortcut,
@@ -288,7 +292,7 @@ private fun AppShortcutsCardContent(
 
                 if (shouldShowExpandButton && segmented) {
                         ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick, textResId = R.string.action_expand_more_shortcuts)
-                } else if (shouldShowExpandButton) {
+                } else if (shouldShowExpandButton && inlineMore == null) {
                         ExpandButtonDivider(showWallpaperBackground)
                         ExpandButton(
                                 onClick = onExpandClick,
@@ -356,7 +360,7 @@ internal fun AppShortcutRow(
         Row(
                 modifier =
                         Modifier.fillMaxWidth()
-                                .heightIn(min = ROW_MIN_HEIGHT.dp)
+                                .heightIn(min = resultRowMinHeight())
                                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                                 .combinedClickable(
                                         role = Role.Button,
@@ -399,7 +403,7 @@ internal fun AppShortcutRow(
 
                 Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+                        verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
                 ) {
                         val secondaryText =
                                 if (showAppLabel) {

@@ -2,6 +2,7 @@ package com.tk.quicksearch.search.startup
 
 import android.content.Intent
 import android.net.Uri
+import com.tk.quicksearch.search.apps.SuperCompactGrid
 import com.tk.quicksearch.search.appSettings.AppSettingResult
 import com.tk.quicksearch.search.appSettings.AppSettingResultAction
 import com.tk.quicksearch.search.appSettings.AppSettingResultSource
@@ -47,7 +48,11 @@ data class StartupHomeSurfaceSnapshot(
         )
 
     companion object {
-        private const val MAX_APP_SUGGESTIONS = 24
+        /** The most columns of a tablet's app grid, wider than any phone grid (see getAppGridColumns). */
+        private const val MAX_GRID_COLUMNS = 9
+
+        /** Fills the largest Super Compact grid, so Home doesn't grow once the full list loads. */
+        internal const val MAX_APP_SUGGESTIONS = SuperCompactGrid.MAX_ROWS * MAX_GRID_COLUMNS
         private const val MAX_PINNED_ITEMS = 50
         private const val MAX_RECENT_ITEMS = 30
     }

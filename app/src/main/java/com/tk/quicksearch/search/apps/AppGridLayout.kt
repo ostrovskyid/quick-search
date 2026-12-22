@@ -166,7 +166,8 @@ internal fun AppGrid(
             modifier =
                     modifier.fillMaxWidth().onGloballyPositioned { gridCoordinatesHolder[0] = it },
     ) {
-        val horizontalSpacing = DesignTokens.SpacingMedium
+        val isSuperCompact = LocalSuperCompactActive.current
+        val horizontalSpacing = if (isSuperCompact) DesignTokens.SpacingXSmall else DesignTokens.SpacingMedium
         val widthRoundingSlack =
                 if (columns > 1) AppGridWidthRoundingSlack else 0.dp
         val rowItemWidth =
@@ -178,6 +179,8 @@ internal fun AppGrid(
                             widthRoundingSlack
                     ).coerceAtLeast(0.dp)
                 }
+        val fittedIconSizeStep =
+                if (isSuperCompact) iconSizeStepFitting(appIconSizeStep, rowItemWidth) else appIconSizeStep
         val spacingPx = with(LocalDensity.current) { horizontalSpacing.toPx() }
         val rowSpacingPx = with(LocalDensity.current) { AppGridRowSpacing.toPx() }
         val reorderRestSlopPx = with(LocalDensity.current) { MergeableReorderRestSlop.toPx() }
@@ -185,7 +188,7 @@ internal fun AppGrid(
         val gridWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val scrollContainerHeight =
                 scrollableRowCount?.takeIf { it > 0 }?.let { visibleRows ->
-                    val sizeScale = UiPreferences.appIconSizeScale(appIconSizeStep)
+                    val sizeScale = UiPreferences.appIconSizeScale(fittedIconSizeStep)
                     val estimatedIconSurfaceHeight = DesignTokens.AppIconSize * sizeScale
                     val estimatedLabelHeight =
                             if (showAppLabels) {
@@ -509,7 +512,7 @@ internal fun AppGrid(
             LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     modifier = gridModifier,
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.SpacingMedium),
+                    horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
                     verticalArrangement = Arrangement.spacedBy(AppGridRowSpacing),
             ) {
                 items(
@@ -528,7 +531,7 @@ internal fun AppGrid(
                                 iconPackPackage = iconPackPackage,
                                 showLabel = showAppLabels,
                                 isOverlayPresentation = isOverlayPresentation,
-                                appIconSizeStep = appIconSizeStep,
+                                appIconSizeStep = fittedIconSizeStep,
                                 appIconShape = appIconShape,
                                 showWallpaperBackground = showWallpaperBackground,
                                 onItemMeasured = { height ->
@@ -544,7 +547,7 @@ internal fun AppGrid(
                                 iconPackPackage = iconPackPackage,
                                 showLabel = showAppLabels,
                                 isOverlayPresentation = isOverlayPresentation,
-                                appIconSizeStep = appIconSizeStep,
+                                appIconSizeStep = fittedIconSizeStep,
                                 appIconShape = appIconShape,
                                 onItemMeasured = { height ->
                                     measuredItemHeightPx = height.toFloat()
@@ -562,7 +565,7 @@ internal fun AppGrid(
                                 iconPackPackage = iconPackPackage,
                                 isPredicted = app.launchCountKey() == predictedAppKey,
                                 oneHandedMode = oneHandedMode,
-                                appIconSizeStep = appIconSizeStep,
+                                appIconSizeStep = fittedIconSizeStep,
                                 appIconShape = appIconShape,
                                 themedIconsEnabled = themedIconsEnabled,
                                 showWallpaperBackground = showWallpaperBackground,
@@ -581,7 +584,7 @@ internal fun AppGrid(
                     maxWidth - rowItemWidth * columns - horizontalSpacing * (columns - 1)
             FlowRow(
                     modifier = gridModifier.padding(start = (rowLeftover / 2).coerceAtLeast(0.dp)),
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.SpacingMedium),
+                    horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
                     verticalArrangement = Arrangement.spacedBy(AppGridRowSpacing),
                     maxItemsInEachRow = columns,
             ) {
@@ -638,7 +641,7 @@ internal fun AppGrid(
                                     iconPackPackage = iconPackPackage,
                                     showLabel = showAppLabels,
                                     isOverlayPresentation = isOverlayPresentation,
-                                    appIconSizeStep = appIconSizeStep,
+                                    appIconSizeStep = fittedIconSizeStep,
                                     appIconShape = appIconShape,
                                     showWallpaperBackground = showWallpaperBackground,
                                     isDragging = isThisDragging,
@@ -666,7 +669,7 @@ internal fun AppGrid(
                                     iconPackPackage = iconPackPackage,
                                     showLabel = showAppLabels,
                                     isOverlayPresentation = isOverlayPresentation,
-                                    appIconSizeStep = appIconSizeStep,
+                                    appIconSizeStep = fittedIconSizeStep,
                                     appIconShape = appIconShape,
                                     showWallpaperBackground = showWallpaperBackground,
                                     isDragging = isThisDragging,
@@ -701,7 +704,7 @@ internal fun AppGrid(
                                     iconPackPackage = iconPackPackage,
                                     isPredicted = app.launchCountKey() == predictedAppKey,
                                     oneHandedMode = oneHandedMode,
-                                    appIconSizeStep = appIconSizeStep,
+                                    appIconSizeStep = fittedIconSizeStep,
                                     appIconShape = appIconShape,
                                     themedIconsEnabled = themedIconsEnabled,
                                     showWallpaperBackground = showWallpaperBackground,

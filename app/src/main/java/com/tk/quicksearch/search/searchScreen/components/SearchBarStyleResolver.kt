@@ -1,17 +1,34 @@
 package com.tk.quicksearch.search.searchScreen.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tk.quicksearch.search.apps.LocalSuperCompactActive
 import com.tk.quicksearch.search.core.SearchBarStyle
 import com.tk.quicksearch.search.searchScreen.insetCardBackground
 import com.tk.quicksearch.shared.ui.theme.AppColors
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import com.tk.quicksearch.shared.ui.theme.LocalAmoledThemeActive
+
+/** Height of a one-line search bar; Super Compact Mode takes it down to the minimum touch target. */
+@Composable
+internal fun searchBarMinHeight(): Dp =
+    if (LocalSuperCompactActive.current) DesignTokens.MinTouchTarget else TextFieldDefaults.MinHeight
+
+/** Padding around the search text, reduced to fit [searchBarMinHeight]. The text size never changes. */
+@Composable
+internal fun searchBarContentPadding(): PaddingValues =
+    if (LocalSuperCompactActive.current) {
+        TextFieldDefaults.contentPaddingWithoutLabel(top = DesignTokens.SpacingMedium, bottom = DesignTokens.SpacingMedium)
+    } else {
+        TextFieldDefaults.contentPaddingWithoutLabel()
+    }
 
 /** Resting outline width for [SearchBarStyle], shared by the live bar and the settings preview. */
 internal fun SearchBarStyle.borderWidth(): Dp = borderWidthDp.dp

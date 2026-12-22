@@ -109,9 +109,12 @@ object InsetSearchBarGeometry {
 
     val ContainerOverlap = overlapFor(BarHeight)
 
-    /** The distance the card has to reach up to cover a bar of [barHeight]. */
-    fun overlapFor(barHeight: Dp): Dp =
-        BarTopSpacing + barHeight.coerceAtLeast(BarHeight) + BarBottomSpacing
+    /** The distance the card has to reach up to cover a bar of [barHeight], at least [minBarHeight] tall. */
+    fun overlapFor(
+        barHeight: Dp,
+        minBarHeight: Dp = BarHeight,
+    ): Dp =
+        BarTopSpacing + barHeight.coerceAtLeast(minBarHeight) + BarBottomSpacing
 }
 
 /**

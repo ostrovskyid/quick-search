@@ -1,7 +1,10 @@
 package com.tk.quicksearch.search.reminders
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -55,7 +58,7 @@ import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenu
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenuDivider
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenuItem
@@ -66,7 +69,6 @@ import com.tk.quicksearch.shared.util.hapticConfirm
 import java.time.ZoneId
 import java.util.Date
 
-private const val ROW_MIN_HEIGHT_DP = 52
 
 private data class ReminderMenuItem(
     val textResId: Int,
@@ -124,6 +126,7 @@ fun RemindersResultsSection(
                 ),
         ) {
             val segmentCount = displayReminders.size + if (cardState.shouldShowExpandButton) 1 else 0
+            val inlineMore = inlineMoreAction(cardState.shouldShowExpandButton, R.string.action_expand_more_reminders, onExpandClick)
             val segmented = segmentedRowsActive()
             Column(
                 modifier =
@@ -150,6 +153,7 @@ fun RemindersResultsSection(
                             count = slot.count + trailingSegments,
                             cornerIndex = slot.cornerIndex,
                             cornerCount = slot.cornerCount?.plus(trailingSegments),
+                            inlineMore = inlineMore,
                         ) {
                         ReminderRow(
                             reminder = reminder,
@@ -172,7 +176,7 @@ fun RemindersResultsSection(
 
                 if (cardState.shouldShowExpandButton && segmented) {
                     ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick, textResId = R.string.action_expand_more_reminders)
-                } else if (cardState.shouldShowExpandButton) {
+                } else if (cardState.shouldShowExpandButton && inlineMore == null) {
                     ExpandButtonDivider(showWallpaperBackground)
                     ExpandButton(
                         onClick = onExpandClick,
@@ -208,7 +212,7 @@ internal fun ReminderRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
+                .heightIn(min = resultRowMinHeight())
                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                 .combinedClickable(
                     role = Role.Button,
@@ -235,7 +239,7 @@ internal fun ReminderRow(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = rememberQueryHighlightedText(reminder.title),

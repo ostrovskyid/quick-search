@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.tk.quicksearch.search.searchScreen.components.searchBarMinHeight
 import com.tk.quicksearch.searchEngines.engineStrip.InsetSearchBarGeometry
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 
@@ -53,7 +54,7 @@ internal fun rememberSearchBarGeometry(
     // top edge; falling short would draw the card's top edge inside the bar. The derived overlap assumes a
     // default-height field, so track the measured height and keep whichever is taller.
     var measuredSearchBarHeight by remember { mutableStateOf(0.dp) }
-    val insetEngineStripOverlap = InsetSearchBarGeometry.overlapFor(measuredSearchBarHeight)
+    val insetEngineStripOverlap = InsetSearchBarGeometry.overlapFor(measuredSearchBarHeight, minBarHeight = searchBarMinHeight())
 
     // With the keyboard closed the card floats above the gesture handle, which the system keeps
     // clear anyway. With the keyboard open nothing reserves that space, so the card spreads to the

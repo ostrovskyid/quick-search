@@ -3,6 +3,7 @@ package com.tk.quicksearch.search.notes
 import com.tk.quicksearch.settings.notesSettings.NoteDeleteConfirmationDialog
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -49,7 +50,7 @@ import com.tk.quicksearch.search.searchScreen.components.ExpandButton
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.LocalSearchResultQuery
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenu
@@ -120,6 +121,7 @@ fun NotesResultsSection(
                 ),
         ) {
             val segmentCount = displayNotes.size + if (cardState.shouldShowExpandButton) 1 else 0
+            val inlineMore = inlineMoreAction(cardState.shouldShowExpandButton, R.string.action_expand_more_notes, onExpandClick)
             val segmented = segmentedRowsActive()
             Column(
                 modifier =
@@ -150,6 +152,7 @@ fun NotesResultsSection(
                             count = slot.count + trailingSegments,
                             cornerIndex = slot.cornerIndex,
                             cornerCount = slot.cornerCount?.plus(trailingSegments),
+                            inlineMore = inlineMore,
                         ) {
                         NoteRow(
                             note = note,
@@ -172,7 +175,7 @@ fun NotesResultsSection(
 
                 if (cardState.shouldShowExpandButton && segmented) {
                     ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick, textResId = R.string.action_expand_more_notes)
-                } else if (cardState.shouldShowExpandButton) {
+                } else if (cardState.shouldShowExpandButton && inlineMore == null) {
                     ExpandButtonDivider(showWallpaperBackground)
                     ExpandButton(
                         onClick = onExpandClick,

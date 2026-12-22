@@ -204,6 +204,7 @@ internal object SearchStateExtractor {
             overlayTransparency = s.overlayTransparency,
             showAppLabels = s.showAppLabels,
             phoneAppGridColumns = s.phoneAppGridColumns,
+            superCompactGrid = s.superCompactGrid,
             appIconSizeStep = s.appIconSizeStep,
             appIconShape = s.appIconShape,
             launcherAppIcon = s.launcherAppIcon,

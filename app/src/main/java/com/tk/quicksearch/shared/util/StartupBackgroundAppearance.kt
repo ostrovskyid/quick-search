@@ -15,9 +15,15 @@ object StartupBackgroundAppearance {
     @Volatile private var loaded = false
     @Volatile private var saved: SavedBackgroundAppearance? = null
 
+    /** Whether the system wallpaper was last dark by its system colours; from memory only. */
+    @Volatile
+    internal var systemWallpaperIsDark: Boolean? = null
+        private set
+
     /** Reads the saved value once per process, from the startup snapshot path. */
     fun load(context: Context) {
         if (loaded) return
+        if (systemWallpaperIsDark == null) systemWallpaperIsDark = BootstrapPreferences.getSystemWallpaperIsDark(context)
         saved = BootstrapPreferences.getBackgroundAppearance(context)
         loaded = true
     }
@@ -32,6 +38,15 @@ object StartupBackgroundAppearance {
         if (backgroundSource == BackgroundSource.CUSTOM_IMAGE && current.imageUri != customImageUri?.trim()) return null
         if (backgroundSource == BackgroundSource.THEME) return null
         return ImageAppearance(isDark = current.isDark, accentColorArgb = current.accentColorArgb)
+    }
+
+    internal fun recordSystemWallpaper(
+        context: Context,
+        isDark: Boolean,
+    ) {
+        if (systemWallpaperIsDark == isDark) return
+        systemWallpaperIsDark = isDark
+        BootstrapPreferences.setSystemWallpaperIsDark(context, isDark)
     }
 
     /** Records a freshly analysed appearance; writes only when it differs from the saved one. */

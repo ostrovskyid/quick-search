@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.other
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
 import com.tk.quicksearch.shared.ui.theme.AppColors
 import com.tk.quicksearch.shared.ui.components.AppTonalButton
 import androidx.compose.foundation.Image
@@ -297,7 +298,7 @@ private fun ScreenTimeAppUsageRow(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = app.appName,

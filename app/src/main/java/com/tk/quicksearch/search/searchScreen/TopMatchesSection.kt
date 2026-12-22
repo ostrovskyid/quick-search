@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.searchScreen
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
+import com.tk.quicksearch.search.searchScreen.shared.compactResultRowInset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,10 +75,9 @@ import com.tk.quicksearch.search.pm.PMRow
 import com.tk.quicksearch.search.core.ScreenTimeState
 import com.tk.quicksearch.search.searchScreen.components.predictedSubmitHighlight
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.search.searchScreen.shared.LocalCardlessStackSpacing
-import com.tk.quicksearch.search.searchScreen.shared.CompactResultRowInset
 import com.tk.quicksearch.search.searchScreen.shared.LocalCompactLayoutEnabled
 import com.tk.quicksearch.search.searchScreen.shared.SearchResultCard
 import com.tk.quicksearch.search.searchScreen.shared.SearchResultCardDefaults
@@ -229,7 +230,7 @@ internal fun TopMatchesSection(
                                     Modifier.padding(
                                         horizontal = DesignTokens.SpacingLarge,
                                         vertical =
-                                            if (cardLayoutEnabled) DesignTokens.SpacingXSmall else CompactResultRowInset,
+                                            if (cardLayoutEnabled) DesignTokens.SpacingXSmall else compactResultRowInset(),
                                     ),
                             ) {
                                 TopMatchRow(
@@ -619,7 +620,7 @@ private fun TopMatchAppRow(
         Row(
             modifier =
                 Modifier.fillMaxWidth()
-                    .heightIn(min = APP_ROW_MIN_HEIGHT.dp)
+                    .heightIn(min = resultRowMinHeight())
                     .topPredictedRowContainer(isTopPredicted = isPredicted)
                     .combinedClickable(
                         role = Role.Button,

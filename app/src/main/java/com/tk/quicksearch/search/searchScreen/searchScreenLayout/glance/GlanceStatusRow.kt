@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.searchScreen.searchScreenLayout.glance
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.apps.LocalSuperCompactActive
 import com.tk.quicksearch.shared.util.laterResumeObserver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.ColumnScope
@@ -97,7 +99,11 @@ internal fun glanceRowMinHeight(cardHeight: Dp): Dp =
 
 @Composable
 internal fun glanceRowVerticalPadding(): Dp =
-    if (!LocalCompactLayoutEnabled.current) DesignTokens.SpacingMedium else DesignTokens.SpacingXSmall
+    when {
+        LocalSuperCompactActive.current -> DesignTokens.SpacingXSmall / 2
+        LocalCompactLayoutEnabled.current -> DesignTokens.SpacingXSmall
+        else -> DesignTokens.SpacingMedium
+    }
 
 /** Descriptions wrap in full rather than cutting off. */
 internal const val GlanceTextMaxLines = Int.MAX_VALUE
@@ -236,7 +242,7 @@ internal fun GlanceStatusRow(
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+                    verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
                 ) {
                     if (headline != null) {
                         val headlineText: @Composable () -> Unit = {

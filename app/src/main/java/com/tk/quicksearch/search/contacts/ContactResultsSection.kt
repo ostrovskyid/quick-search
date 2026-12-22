@@ -2,6 +2,8 @@ package com.tk.quicksearch.search.contacts
 
 import com.tk.quicksearch.shared.ui.components.AppIconButton
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.InlineMoreRow
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -352,6 +354,7 @@ private fun ContactList(
     showPinnedItemMenu: Boolean,
 ) {
     val segmentCount = displayContacts.size + if (shouldShowExpandButton) 1 else 0
+    val inlineMore = inlineMoreAction(shouldShowExpandButton, R.string.action_expand_more_contacts, onExpandClick)
     Column(
         modifier =
             Modifier.padding(
@@ -386,6 +389,8 @@ private fun ContactList(
                     remember(contactInfo, secondaryContactButton) {
                         ContactButtonResolver.resolveForContact(contactInfo, secondaryContactButton, isPrimary = false)
                     }
+                // On the row alone, so the arrow stays beside it while the tip shows below.
+                InlineMoreRow(inlineMore.takeIf { index == slot.count - 1 }) {
                 ContactResultRow(
                     contactInfo = contactInfo,
                     primaryContactButton = resolvedPrimaryButton,
@@ -419,11 +424,15 @@ private fun ContactList(
                     isPredicted = showPredictedOnRow,
                     showPinnedItemMenu = showPinnedItemMenu,
                 )
+                }
             }
             if (index == 0 && showContactActionHint) {
                 ContactActionHintBubble(
                     onDismiss = onContactActionHintDismissed,
                     modifier = Modifier.padding(top = DesignTokens.SpacingSmall),
+                    // The More arrow sits between the contact's actions and the row's end.
+                    actionsEndInset =
+                        if (inlineMore != null && index == slot.count - 1) DesignTokens.MinTouchTarget else 0.dp,
                 )
             }
             }
@@ -440,7 +449,7 @@ private fun ContactList(
                 onClick = onExpandClick,
                 textResId = R.string.action_expand_more_contacts,
             )
-        } else if (shouldShowExpandButton) {
+        } else if (shouldShowExpandButton && inlineMore == null) {
             ExpandButtonDivider(showWallpaperBackground)
             // Flat sections (card layout off) keep the standard button size, like other More buttons.
             val cardLayoutEnabled = !LocalCompactLayoutEnabled.current
@@ -469,12 +478,13 @@ private fun ContactList(
 private fun ContactActionHintBubble(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    actionsEndInset: Dp = 0.dp,
 ) {
     val arrowHeight = 10.dp
     val arrowWidth = 28.dp
     val cornerRadius = DesignTokens.CornerLarge
     val arrowInset =
-        DesignTokens.MinTouchTarget * 0.5f + DesignTokens.SpacingSmall + 24.dp
+        DesignTokens.MinTouchTarget * 0.5f + DesignTokens.SpacingSmall + 24.dp + actionsEndInset
     val backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = AppColors.TintSubtleAlpha)
     val borderColor = MaterialTheme.colorScheme.primary.copy(alpha = AppColors.ContentFaintAlpha)
 

@@ -39,6 +39,7 @@ import com.tk.quicksearch.search.searchScreen.shared.SearchResultCard
 import com.tk.quicksearch.search.searchScreen.shared.SearchResultCardDefaults
 import com.tk.quicksearch.search.searchScreen.shared.SearchResultCardStyleOverrides
 import com.tk.quicksearch.search.searchScreen.components.predictedSubmitHighlight
+import com.tk.quicksearch.search.searchScreen.shared.searchEngineRowVerticalPadding
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.util.hapticConfirm
 
@@ -175,7 +176,7 @@ fun SearchEngineCard(
                     .fillMaxWidth()
                     .padding(
                         horizontal = SearchTargetConstants.CARD_HORIZONTAL_PADDING,
-                        vertical = SearchTargetConstants.CARD_VERTICAL_PADDING,
+                        vertical = searchEngineRowVerticalPadding(),
                     ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
@@ -260,7 +261,7 @@ private fun SearchTargetCard(
                     .fillMaxWidth()
                     .padding(
                         horizontal = SearchTargetConstants.CARD_HORIZONTAL_PADDING,
-                        vertical = SearchTargetConstants.CARD_VERTICAL_PADDING,
+                        vertical = searchEngineRowVerticalPadding(),
                     ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
@@ -319,7 +320,7 @@ private fun CustomizeSearchEnginesCard(
                     .fillMaxWidth()
                     .padding(
                         horizontal = SearchTargetConstants.CARD_HORIZONTAL_PADDING,
-                        vertical = SearchTargetConstants.CARD_VERTICAL_PADDING,
+                        vertical = searchEngineRowVerticalPadding(),
                     ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,

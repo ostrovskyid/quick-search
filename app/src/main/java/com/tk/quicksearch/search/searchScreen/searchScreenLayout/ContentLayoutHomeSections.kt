@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.searchScreen.searchScreenLayout
 
+import com.tk.quicksearch.search.apps.LocalSuperCompactActive
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
@@ -155,6 +156,9 @@ internal fun HomeSectionHeaderRow(
     expandProgress: (() -> Float)? = null,
 ) {
     val compactHeader = LocalCompactLayoutEnabled.current
+    // A header that expands its section keeps its padding as touch area; a plain title can lose it.
+    val verticalPadding =
+        if (isExpanded == null && LocalSuperCompactActive.current) CompactHeaderCentering else DesignTokens.SpacingXSmall
     Row(
         modifier = Modifier
             .then(
@@ -170,8 +174,8 @@ internal fun HomeSectionHeaderRow(
             .padding(
                 start = DesignTokens.SpacingLarge,
                 end = DesignTokens.SpacingLarge,
-                top = if (compactHeader) DesignTokens.SpacingXSmall - CompactHeaderCentering else DesignTokens.SpacingXSmall,
-                bottom = if (compactHeader) DesignTokens.SpacingXSmall + CompactHeaderCentering else DesignTokens.SpacingXSmall,
+                top = if (compactHeader) verticalPadding - CompactHeaderCentering else verticalPadding,
+                bottom = if (compactHeader) verticalPadding + CompactHeaderCentering else verticalPadding,
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

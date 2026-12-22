@@ -70,6 +70,10 @@ class UserAppPreferences(context: Context) : UserAppPreferencesFeatures(context)
 
     fun setPhoneAppGridColumns(columns: Int) = uiPreferences.setPhoneAppGridColumns(columns)
 
+    fun getSuperCompactGrid(): com.tk.quicksearch.search.apps.SuperCompactGrid = uiPreferences.getSuperCompactGrid()
+
+    fun setSuperCompactGrid(grid: com.tk.quicksearch.search.apps.SuperCompactGrid) = uiPreferences.setSuperCompactGrid(grid)
+
     fun getAppIconSizeStep(): Int = uiPreferences.getAppIconSizeStep()
 
     fun setAppIconSizeStep(step: Int) = uiPreferences.setAppIconSizeStep(step)

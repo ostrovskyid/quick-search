@@ -37,7 +37,6 @@ import com.tk.quicksearch.search.utils.SearchRankingUtils
 import com.tk.quicksearch.search.utils.SearchQueryContext
 import com.tk.quicksearch.search.utils.SearchTextCache
 
-internal const val APP_ROW_MIN_HEIGHT = 52
 internal const val APP_ICON_SIZE = 32
 
 internal sealed interface TopMatchItem {

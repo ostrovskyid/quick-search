@@ -74,8 +74,11 @@ import com.tk.quicksearch.search.searchScreen.searchRoute.SearchScreenWallpaperL
 import com.tk.quicksearch.settings.shared.SettingsScreenBackground
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import com.tk.quicksearch.shared.ui.theme.LocalHomeTextColorOverride
+import com.tk.quicksearch.shared.ui.theme.LocalAppIsDarkTheme
 import com.tk.quicksearch.shared.ui.theme.LocalImageBackgroundIsDark
+import com.tk.quicksearch.shared.ui.theme.resolveImageBackgroundIsDark
 import com.tk.quicksearch.shared.util.ImageAppearanceUtils
+import com.tk.quicksearch.shared.util.rememberSystemWallpaperIsDark
 
 private const val WIDGET_PANEL_SWIPE_THRESHOLD_PX = 140f
 internal val WidgetPanelGridRowHeight = 80.dp
@@ -168,7 +171,7 @@ internal fun WidgetsPanelScreen(
         state = uiState,
         allowUnblurredSystemBackdrop = false,
     )
-    val imageBackgroundIsDark =
+    val bitmapIsDark =
         remember(wallpaperState.imageBitmap, wallpaperState.usesWallpaperBackground) {
             if (wallpaperState.usesWallpaperBackground && wallpaperState.imageBitmap != null) {
                 ImageAppearanceUtils.fromImageBitmap(wallpaperState.imageBitmap)?.isDark
@@ -176,6 +179,15 @@ internal fun WidgetsPanelScreen(
                 null
             }
         }
+    val unreadableSystemWallpaperShown = wallpaperState.usesSystemWallpaperBackdrop && wallpaperState.imageBitmap == null
+    val imageBackgroundIsDark =
+        resolveImageBackgroundIsDark(
+            bitmapIsDark = bitmapIsDark,
+            unreadableSystemWallpaperShown = unreadableSystemWallpaperShown,
+            systemWallpaperIsDark = rememberSystemWallpaperIsDark(unreadableSystemWallpaperShown),
+            themeIsDark = LocalAppIsDarkTheme.current,
+            wallpaperTintAlpha = uiState.wallpaperBackgroundAlpha,
+        )
     val effectiveBackgroundSource =
         if (wallpaperState.usesMonoThemeFallback) BackgroundSource.THEME else uiState.backgroundSource
     val effectiveAppTheme = if (wallpaperState.usesMonoThemeFallback) AppTheme.MONOCHROME else uiState.appTheme

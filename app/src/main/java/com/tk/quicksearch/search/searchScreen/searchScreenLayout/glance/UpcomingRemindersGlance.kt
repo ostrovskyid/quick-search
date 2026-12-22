@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.searchScreen.searchScreenLayout.glance
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
 import com.tk.quicksearch.shared.util.laterResumeObserver
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.shared.ui.components.AppIconButton
@@ -372,7 +373,7 @@ internal fun UpcomingReminderRow(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(DesignTokens.IconSize),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing)) {
+            Column(verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing())) {
                 Text(
                     text = reminder.title,
                     style = MaterialTheme.typography.bodyLarge,

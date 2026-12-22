@@ -777,6 +777,9 @@
     <string name="settings_more_options_search_card_desc">تلاش کی تجاویز، کی بورڈ کھولنا وغیرہ</string>
     <string name="settings_calendar_options_card_desc">ایونٹس کس میں کھولیں، پچھلے ایونٹس وغیرہ</string>
     <string name="settings_compact_layout_desc">اسکرین پر زیادہ مواد دکھانے کے لیے ہوم اور تلاش میں بغیر کارڈ والا لے آؤٹ</string>
+    <string name="settings_super_compact_title">سپر کومپیکٹ موڈ</string>
+    <string name="settings_super_compact_desc">قریب قریب قطاروں اور اپنی پسند کی ایپ قطاروں اور کالموں کے ساتھ اسکرین پر زیادہ دکھائیں</string>
+    <string name="settings_super_compact_rows_title">ہوم میں ایپس کی قطاریں</string>
     <string name="settings_show_section_titles">ہوم میں سیکشن کے عنوانات دکھائیں</string>
     <string name="settings_cache_cleared_toast">کیش صاف ہو گیا۔ ایپ انڈیکس کو دوبارہ بنایا جا رہا ہے…</string>
     <string name="settings_circular_app_icons_desc">ایپ آئیکنز کے کونے کا رداس تبدیل کریں</string>

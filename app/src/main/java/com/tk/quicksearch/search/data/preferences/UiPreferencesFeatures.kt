@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.data.preferences
 
+import com.tk.quicksearch.search.apps.SuperCompactGrid
 import android.content.Context
 import com.tk.quicksearch.search.apps.AppIconShape
 import com.tk.quicksearch.search.core.AccentColorMode
@@ -143,6 +144,21 @@ open class UiPreferencesFeatures(context: Context) : UiPreferencesCore(context) 
 
     fun setPhoneAppGridColumns(columns: Int) {
         prefs.edit().putInt(UiPreferences.KEY_PHONE_APP_GRID_COLUMNS, columns.coerceIn(4, 5)).apply()
+    }
+
+    fun getSuperCompactGrid(): SuperCompactGrid =
+            SuperCompactGrid(
+                    enabled = getBooleanPref(UiPreferences.KEY_SUPER_COMPACT_ENABLED, false),
+                    rows = prefs.getInt(UiPreferences.KEY_SUPER_COMPACT_ROWS, SuperCompactGrid.DEFAULT_ROWS),
+                    columns = prefs.getInt(UiPreferences.KEY_SUPER_COMPACT_COLUMNS, SuperCompactGrid.DEFAULT_COLUMNS),
+            ).normalized()
+
+    fun setSuperCompactGrid(grid: SuperCompactGrid) {
+        prefs.edit()
+                .putBoolean(UiPreferences.KEY_SUPER_COMPACT_ENABLED, grid.enabled)
+                .putInt(UiPreferences.KEY_SUPER_COMPACT_ROWS, grid.rows)
+                .putInt(UiPreferences.KEY_SUPER_COMPACT_COLUMNS, grid.columns)
+                .apply()
     }
 
     fun getAppIconSizeStep(): Int =

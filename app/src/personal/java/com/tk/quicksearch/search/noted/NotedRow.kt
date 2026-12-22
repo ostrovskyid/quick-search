@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.noted
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
 import androidx.compose.ui.semantics.Role
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -35,7 +37,7 @@ import com.tk.quicksearch.search.calendar.calendarRelativeDateLabel
 import com.tk.quicksearch.search.reminders.reminderOverdueColor
 import com.tk.quicksearch.search.models.NotedItem
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenu
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenuDivider
@@ -48,7 +50,6 @@ import java.util.Date
 import java.util.Locale
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 
-private const val ROW_MIN_HEIGHT_DP = 52
 private const val ICON_SIZE_DP = 32
 
 /** Callbacks for Noted rows in Top matches, provided once by the search screen. */
@@ -80,7 +81,7 @@ internal fun NotedRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
+                .heightIn(min = resultRowMinHeight())
                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                 .combinedClickable(
                     role = Role.Button,
@@ -98,7 +99,7 @@ internal fun NotedRow(
         NotedAppIcon(iconPackPackage = iconPackPackage)
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = rememberQueryHighlightedText(item.title),

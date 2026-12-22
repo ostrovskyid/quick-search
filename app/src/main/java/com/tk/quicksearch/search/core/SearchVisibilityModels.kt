@@ -321,6 +321,7 @@ data class SearchUiState(
         // App display
         val showAppLabels: Boolean = true,
         val phoneAppGridColumns: Int = com.tk.quicksearch.search.data.preferences.UiPreferences.DEFAULT_PHONE_APP_GRID_COLUMNS,
+        val superCompactGrid: com.tk.quicksearch.search.apps.SuperCompactGrid = com.tk.quicksearch.search.apps.SuperCompactGrid(),
         val appIconSizeStep: Int = com.tk.quicksearch.search.data.preferences.UiPreferences.DEFAULT_APP_ICON_SIZE_STEP,
         val appIconShape: AppIconShape = AppIconShape.DEFAULT,
         val launcherAppIcon: LauncherAppIcon = LauncherAppIcon.DEFAULT,
@@ -651,6 +652,7 @@ fun SearchUiState(
                 overlayTransparency = config.overlayTransparency,
                 showAppLabels = config.showAppLabels,
                 phoneAppGridColumns = config.phoneAppGridColumns,
+                superCompactGrid = config.superCompactGrid,
                 appIconSizeStep = config.appIconSizeStep,
                 appIconShape = config.appIconShape,
                 launcherAppIcon = config.launcherAppIcon,

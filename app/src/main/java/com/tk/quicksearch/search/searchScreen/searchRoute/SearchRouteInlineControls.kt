@@ -58,6 +58,7 @@ internal fun appSettingInlineControls(
         onHomeTextColorChange = viewModel::setHomeTextColorOverride,
         backgroundSource = uiState.backgroundSource,
         customImageUri = uiState.customImageUri,
+        wallpaperBackgroundAlpha = uiState.wallpaperBackgroundAlpha,
         appThemeMode = uiState.appThemeMode,
         onAppThemeModeChange = viewModel::setAppThemeMode,
         topMatchesLimit = uiState.topMatchesLimit,
@@ -115,6 +116,10 @@ internal fun appSettingInlineControls(
             viewModel.applySettingsCommand(
                 SettingsCommand.SetBoolean(BooleanSettings.FULL_APP_NAMES.setting, enabled),
             )
+        },
+        superCompactGrid = uiState.superCompactGrid,
+        onSuperCompactGridChange = { grid ->
+            viewModel.applySettingsCommand(SettingsCommand.SuperCompactGridSetting(grid))
         },
         homeSectionTitles = uiState.isBooleanSettingEnabled(BooleanSettings.HOME_SECTION_TITLES.setting),
         onHomeSectionTitlesChange = { enabled ->

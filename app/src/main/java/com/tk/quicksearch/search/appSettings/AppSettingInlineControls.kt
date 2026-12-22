@@ -17,11 +17,9 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import com.tk.quicksearch.R
@@ -46,11 +44,10 @@ import com.tk.quicksearch.settings.appearanceSettings.FONT_SIZE_STEPS
 import com.tk.quicksearch.settings.appearanceSettings.SteppedTransparency
 import com.tk.quicksearch.settings.searchEngineSettings.SearchEngineCompactRowChoices
 import com.tk.quicksearch.settings.searchEngineSettings.SearchEngineStyleChoices
+import com.tk.quicksearch.settings.appearanceSettings.rememberDefaultHomeTextColor
 import com.tk.quicksearch.shared.ui.components.ChoiceOption
 import com.tk.quicksearch.shared.ui.components.ConnectedChoiceGroup
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
-import com.tk.quicksearch.shared.ui.theme.LocalAppIsDarkTheme
-import com.tk.quicksearch.shared.util.WallpaperUtils
 import com.tk.quicksearch.shared.util.hapticToggle
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -73,6 +70,7 @@ data class AppSettingInlineControls(
     val onHomeTextColorChange: (HomeTextColor) -> Unit = {},
     val backgroundSource: BackgroundSource = BackgroundSource.THEME,
     val customImageUri: String? = null,
+    val wallpaperBackgroundAlpha: Float = UiPreferences.DEFAULT_WALLPAPER_BACKGROUND_ALPHA,
     val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val onAppThemeModeChange: (AppThemeMode) -> Unit = {},
     val topMatchesLimit: Int = UiPreferences.DEFAULT_TOP_MATCHES_LIMIT,
@@ -105,6 +103,8 @@ data class AppSettingInlineControls(
     val onCompactPinnedContactLabelsChange: (Boolean) -> Unit = {},
     val fullAppNames: Boolean = false,
     val onFullAppNamesChange: (Boolean) -> Unit = {},
+    val superCompactGrid: com.tk.quicksearch.search.apps.SuperCompactGrid = com.tk.quicksearch.search.apps.SuperCompactGrid(),
+    val onSuperCompactGridChange: (com.tk.quicksearch.search.apps.SuperCompactGrid) -> Unit = {},
     val homeSectionTitles: Boolean = true,
     val onHomeSectionTitlesChange: (Boolean) -> Unit = {},
     val autoOpenVoiceOnly: Boolean = false,
@@ -395,6 +395,16 @@ internal fun HomeSectionTitlesInlineCheckbox() {
     )
 }
 
+/** Row and column sliders, nested under the Super Compact Mode row while it's on. */
+@Composable
+internal fun SuperCompactGridInlineSliders() {
+    val controls = LocalAppSettingInlineControls.current
+    com.tk.quicksearch.settings.appearanceSettings.SuperCompactGridSliders(
+        grid = controls.superCompactGrid,
+        onGridChange = controls.onSuperCompactGridChange,
+    )
+}
+
 /** The checkboxes nested under the Automatically Open Top Result row while it's on. */
 @Composable
 internal fun AutoOpenTopResultInlineCheckboxes() {
@@ -461,20 +471,13 @@ internal fun InlineSliderRow(
 
 @Composable
 private fun HomeTextColorInlineChips(controls: AppSettingInlineControls) {
-    val context = LocalContext.current
-    val defaultColor = if (LocalAppIsDarkTheme.current) HomeTextColor.WHITE else HomeTextColor.BLACK
-    val wallpaperDefaultColor by produceState(
-        initialValue = defaultColor,
-        controls.backgroundSource,
-        controls.customImageUri,
-    ) {
-        value =
-            WallpaperUtils.getBackgroundAppearance(context, controls.backgroundSource, controls.customImageUri)
-                ?.isDark
-                ?.let { isDark -> if (isDark) HomeTextColor.WHITE else HomeTextColor.BLACK }
-                ?: defaultColor
-    }
-    val selected = controls.homeTextColorOverride ?: wallpaperDefaultColor
+    val selected =
+        controls.homeTextColorOverride
+            ?: rememberDefaultHomeTextColor(
+                controls.backgroundSource,
+                controls.customImageUri,
+                controls.wallpaperBackgroundAlpha,
+            )
     ConnectedChoiceGroup(
         options =
             listOf(

@@ -17,6 +17,7 @@ object BootstrapPreferences {
     private const val KEY_APPEARANCE_IMAGE_URI = "background_appearance_image_uri"
     private const val KEY_APPEARANCE_IS_DARK = "background_appearance_is_dark"
     private const val KEY_APPEARANCE_ACCENT_ARGB = "background_appearance_accent_argb"
+    private const val KEY_SYSTEM_WALLPAPER_IS_DARK = "system_wallpaper_is_dark"
     private const val SCHEMA_VERSION = 1
 
     @Volatile
@@ -100,6 +101,20 @@ object BootstrapPreferences {
             .putString(KEY_APPEARANCE_IMAGE_URI, appearance.imageUri)
             .putBoolean(KEY_APPEARANCE_IS_DARK, appearance.isDark)
             .putInt(KEY_APPEARANCE_ACCENT_ARGB, appearance.accentColorArgb)
+            .putInt(KEY_SCHEMA_VERSION, SCHEMA_VERSION)
+            .apply()
+    }
+
+    /** Whether the system wallpaper was last dark by its system colours, or null when never known. */
+    fun getSystemWallpaperIsDark(context: Context): Boolean? {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return if (prefs.contains(KEY_SYSTEM_WALLPAPER_IS_DARK)) prefs.getBoolean(KEY_SYSTEM_WALLPAPER_IS_DARK, false) else null
+    }
+
+    fun setSystemWallpaperIsDark(context: Context, isDark: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SYSTEM_WALLPAPER_IS_DARK, isDark)
             .putInt(KEY_SCHEMA_VERSION, SCHEMA_VERSION)
             .apply()
     }

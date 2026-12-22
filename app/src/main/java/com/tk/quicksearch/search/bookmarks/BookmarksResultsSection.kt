@@ -1,8 +1,11 @@
 package com.tk.quicksearch.search.bookmarks
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.ui.semantics.Role
 import com.tk.quicksearch.shared.ui.theme.AppShapes
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -49,7 +52,7 @@ import com.tk.quicksearch.search.searchScreen.components.ExpandButton
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
@@ -57,7 +60,6 @@ import com.tk.quicksearch.shared.util.hapticConfirm
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val ROW_MIN_HEIGHT_DP = 52
 
 /** Callbacks and styling for the Bookmarks search section, provided once by the search screen. */
 data class BookmarksSectionParams(
@@ -110,6 +112,7 @@ fun BookmarksResultsSection(
                 ),
         ) {
             val segmentCount = displayed.size + if (cardState.shouldShowExpandButton) 1 else 0
+            val inlineMore = inlineMoreAction(cardState.shouldShowExpandButton, R.string.action_expand_more_bookmarks, params.onExpandClick)
             val segmented = segmentedRowsActive()
             Column(
                 modifier =
@@ -121,7 +124,7 @@ fun BookmarksResultsSection(
             ) {
                 displayed.forEachIndexed { index, bookmark ->
                     key(bookmark.bookmarkId) {
-                        ResultSegment(index = index, count = segmentCount) {
+                        ResultSegment(index = index, count = segmentCount, inlineMore = inlineMore) {
                         BookmarkRow(
                             bookmark = bookmark,
                             onClick = params.onBookmarkClick,
@@ -136,7 +139,7 @@ fun BookmarksResultsSection(
 
                 if (cardState.shouldShowExpandButton && segmented) {
                     ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = params.onExpandClick, textResId = R.string.action_expand_more_bookmarks)
-                } else if (cardState.shouldShowExpandButton) {
+                } else if (cardState.shouldShowExpandButton && inlineMore == null) {
                     ExpandButtonDivider(params.showWallpaperBackground)
                     ExpandButton(
                         onClick = params.onExpandClick,
@@ -159,7 +162,7 @@ internal fun BookmarkRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
+                .heightIn(min = resultRowMinHeight())
                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                 .clickable(role = Role.Button) {
                     hapticConfirm(rowView)()
@@ -172,7 +175,7 @@ internal fun BookmarkRow(
         BookmarkFavicon(bookmark = bookmark, modifier = Modifier.padding(start = DesignTokens.ResultIconStartInset))
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = rememberQueryHighlightedText(bookmark.name),

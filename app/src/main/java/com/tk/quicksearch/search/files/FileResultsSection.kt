@@ -9,6 +9,7 @@ import com.tk.quicksearch.search.searchScreen.searchScreenLayout.AnimatedResultR
 import com.tk.quicksearch.search.searchScreen.shared.ResultSegment
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
 import android.os.Build
@@ -70,7 +71,7 @@ import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.shared.LocalCompactLayoutEnabled
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.search.utils.FileUtils
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
@@ -317,6 +318,7 @@ private fun FileCardContent(
         showPinnedItemMenu: Boolean,
 ) {
     val segmentCount = displayFiles.size + if (shouldShowExpandButton) 1 else 0
+    val inlineMore = inlineMoreAction(shouldShowExpandButton, R.string.action_expand_more_files, onExpandClick)
     val segmented = segmentedRowsActive()
     if (useLazyList) {
         LazyColumn(
@@ -338,7 +340,7 @@ private fun FileCardContent(
                         predictedFileUri != null &&
                                 file.uri.toString() == predictedFileUri
                 val showPredictedOnRow = isPredictedFile && !useCardLevelPrediction
-                ResultSegment(index = index, count = segmentCount) {
+                ResultSegment(index = index, count = segmentCount, inlineMore = inlineMore) {
                 FileResultRow(
                         deviceFile = file,
                         onClick = onFileClick,
@@ -365,7 +367,7 @@ private fun FileCardContent(
                 item {
                     ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick)
                 }
-            } else if (shouldShowExpandButton) {
+            } else if (shouldShowExpandButton && inlineMore == null) {
                 item {
                     ExpandButtonDivider(showWallpaperBackground)
                 }
@@ -411,6 +413,7 @@ private fun FileCardContent(
                         count = slot.count + trailingSegments,
                         cornerIndex = slot.cornerIndex,
                         cornerCount = slot.cornerCount?.plus(trailingSegments),
+                        inlineMore = inlineMore,
                 ) {
                 FileResultRow(
                         deviceFile = file,
@@ -436,7 +439,7 @@ private fun FileCardContent(
 
             if (shouldShowExpandButton && segmented) {
                 ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick)
-            } else if (shouldShowExpandButton) {
+            } else if (shouldShowExpandButton && inlineMore == null) {
                 ExpandButtonDivider(showWallpaperBackground)
                 val cardLayoutEnabled = !LocalCompactLayoutEnabled.current
                 ExpandButton(

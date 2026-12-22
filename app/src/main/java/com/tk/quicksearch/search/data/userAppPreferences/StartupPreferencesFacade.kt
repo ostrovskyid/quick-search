@@ -71,6 +71,7 @@ class StartupPreferencesFacade(
                     UiPreferences.DEFAULT_CUSTOM_ACCENT_COLOR_ARGB,
             val maskUnsupportedIconPackIcons: Boolean = true,
             val phoneAppGridColumns: Int = UiPreferences.DEFAULT_PHONE_APP_GRID_COLUMNS,
+            val superCompactGrid: com.tk.quicksearch.search.apps.SuperCompactGrid = com.tk.quicksearch.search.apps.SuperCompactGrid(),
             val appIconSizeStep: Int = UiPreferences.DEFAULT_APP_ICON_SIZE_STEP,
     )
 

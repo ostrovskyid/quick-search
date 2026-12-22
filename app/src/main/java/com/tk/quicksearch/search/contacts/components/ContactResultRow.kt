@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.contacts.components
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import com.tk.quicksearch.search.contacts.models.ContactCardAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,7 +55,7 @@ import com.tk.quicksearch.search.core.LocalItemCustomizationRemover
 import com.tk.quicksearch.search.models.ContactInfo
 import com.tk.quicksearch.search.models.ContactMethod
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.components.AppVoiceCallIcon
 import com.tk.quicksearch.shared.ui.theme.AppColors
@@ -114,10 +115,7 @@ internal fun ContactResultRow(
                                 modifier =
                                         Modifier.fillMaxWidth()
                                                 .heightIn(
-                                                        min =
-                                                                ContactUiConstants
-                                                                        .CONTACT_ROW_MIN_HEIGHT
-                                                                        .dp,
+                                                        min = resultRowMinHeight(),
                                                 )
                                                 .topPredictedRowContainer(
                                                         isTopPredicted = isPredicted,

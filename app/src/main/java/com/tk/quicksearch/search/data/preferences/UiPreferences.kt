@@ -428,6 +428,9 @@ class UiPreferences(context: Context) : UiPreferencesFeatures(context) {
         const val KEY_SHOW_APP_LABELS = "show_app_labels"
         const val KEY_APPEARANCE_CARD_EXPANDED_PREFIX = "appearance_card_expanded_"
         const val KEY_PHONE_APP_GRID_COLUMNS = "phone_app_grid_columns"
+        const val KEY_SUPER_COMPACT_ENABLED = "super_compact_enabled"
+        const val KEY_SUPER_COMPACT_ROWS = "super_compact_rows"
+        const val KEY_SUPER_COMPACT_COLUMNS = "super_compact_columns"
         const val KEY_APP_ICON_SIZE_STEP = "app_icon_size_step"
         private const val KEY_ALL_APPS_SHOW_PRIVATE_SPACE = "all_apps_show_private_space"
         const val DEFAULT_PHONE_APP_GRID_COLUMNS = 4

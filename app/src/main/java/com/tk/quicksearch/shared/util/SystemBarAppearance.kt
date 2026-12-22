@@ -5,6 +5,8 @@ import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +18,7 @@ import com.tk.quicksearch.search.core.AppThemeMode
 import com.tk.quicksearch.search.core.BackgroundSource
 import com.tk.quicksearch.search.searchScreen.searchScreenLayout.glance.rememberResumeRefreshKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
 
 /**
@@ -83,6 +86,31 @@ fun rememberBackgroundIsDark(
     return isDark
 }
 
+/**
+ * Whether the system wallpaper is dark according to its system colours, which need no file access.
+ * Null while unknown or not [enabled]. Follows wallpaper changes while in composition, and starts
+ * from the last answer, kept across process deaths, so a cold start doesn't switch colours.
+ */
+@Composable
+fun rememberSystemWallpaperIsDark(enabled: Boolean): Boolean? {
+    val context = LocalContext.current.applicationContext
+    val isDark by
+        produceState(initialValue = StartupBackgroundAppearance.systemWallpaperIsDark, context, enabled) {
+            if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return@produceState
+            val changes = Channel<Unit>(Channel.CONFLATED)
+            val listener = WallpaperManager.OnColorsChangedListener { _, _ -> changes.trySend(Unit) }
+            val wallpaperManager = WallpaperManager.getInstance(context)
+            wallpaperManager.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
+            try {
+                value = systemWallpaperColorsAreDark(context)
+                for (change in changes) value = systemWallpaperColorsAreDark(context)
+            } finally {
+                wallpaperManager.removeOnColorsChangedListener(listener)
+            }
+        }
+    return isDark.takeIf { enabled }
+}
+
 private suspend fun systemWallpaperColorsAreDark(context: Context): Boolean? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
     val colors =
@@ -91,9 +119,12 @@ private suspend fun systemWallpaperColorsAreDark(context: Context): Boolean? {
                 WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             }.getOrNull()
         } ?: return null
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        (colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT) == 0
-    } else {
-        colors.primaryColor.toArgb().luminance < 0.5f
-    }
+    val isDark =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT) == 0
+        } else {
+            colors.primaryColor.toArgb().luminance < 0.5f
+        }
+    StartupBackgroundAppearance.recordSystemWallpaper(context, isDark)
+    return isDark
 }

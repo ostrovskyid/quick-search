@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.searchScreen
 
+import com.tk.quicksearch.search.apps.LocalSuperCompactActive
+import com.tk.quicksearch.search.apps.activeSuperCompactGrid
 import com.tk.quicksearch.settings.settingsDetailScreen.SettingsDetailType
 import com.tk.quicksearch.search.searchScreen.numberPad.ProvideSearchNumberPad
 import com.tk.quicksearch.onboarding.welcomeContentReveal
@@ -19,7 +21,9 @@ import com.tk.quicksearch.widgetsPanel.homeWidgetEditTapGuard
 import androidx.compose.ui.res.stringResource
 import com.tk.quicksearch.R
 import com.tk.quicksearch.search.apps.GestureAllAppsDrawer
+import com.tk.quicksearch.shared.ui.theme.LocalAppIsDarkTheme
 import com.tk.quicksearch.shared.ui.theme.LocalImageBackgroundIsDark
+import com.tk.quicksearch.shared.ui.theme.resolveImageBackgroundIsDark
 import com.tk.quicksearch.shared.ui.theme.LocalHomeTextColorOverride
 import com.tk.quicksearch.search.contacts.models.ContactCardAction
 import com.tk.quicksearch.search.apps.AppSuggestionTabType
@@ -42,6 +46,7 @@ import com.tk.quicksearch.search.other.OtherSearchItemActionHandler
 import com.tk.quicksearch.search.searchScreen.searchRoute.SearchScreenStateManagement
 import com.tk.quicksearch.search.searchScreen.searchRoute.SearchScreenDialogLogic
 import com.tk.quicksearch.shared.util.ImageAppearanceUtils
+import com.tk.quicksearch.shared.util.rememberSystemWallpaperIsDark
 
 
 @Composable
@@ -343,7 +348,7 @@ fun SearchScreen(
             modifier.fillMaxSize()
         }
 
-    val imageBackgroundIsDark =
+    val bitmapIsDark =
         remember(stateResult.imageBitmap, stateResult.useImageBackground) {
             if (stateResult.useImageBackground && stateResult.imageBitmap != null) {
                 ImageAppearanceUtils.fromImageBitmap(stateResult.imageBitmap)?.isDark ?: true
@@ -351,6 +356,15 @@ fun SearchScreen(
                 null
             }
         }
+    val unreadableSystemWallpaperShown = stateResult.useSystemWallpaperBackdrop && stateResult.imageBitmap == null
+    val imageBackgroundIsDark =
+        resolveImageBackgroundIsDark(
+            bitmapIsDark = bitmapIsDark,
+            unreadableSystemWallpaperShown = unreadableSystemWallpaperShown,
+            systemWallpaperIsDark = rememberSystemWallpaperIsDark(unreadableSystemWallpaperShown),
+            themeIsDark = LocalAppIsDarkTheme.current,
+            wallpaperTintAlpha = state.wallpaperBackgroundAlpha,
+        )
 
     val routeHomeWidgetEditGuard = LocalHomeWidgetEditGuard.current
     val homeWidgetEditGuard = remember(routeHomeWidgetEditGuard) { routeHomeWidgetEditGuard ?: HomeWidgetEditGuard() }
@@ -359,6 +373,7 @@ fun SearchScreen(
         LocalHomeTextColorOverride provides state.homeTextColorOverride,
         LocalHomeWidgetEditGuard provides homeWidgetEditGuard,
         LocalCompactLayoutEnabled provides !state.cardLayoutEnabled,
+        LocalSuperCompactActive provides (state.activeSuperCompactGrid != null),
         com.tk.quicksearch.search.searchScreen.shared.LocalHomeSectionTitlesVisible provides
             (state.cardLayoutEnabled ||
                 state.isBooleanSettingEnabled(com.tk.quicksearch.search.appSettings.BooleanSettings.HOME_SECTION_TITLES.setting)),

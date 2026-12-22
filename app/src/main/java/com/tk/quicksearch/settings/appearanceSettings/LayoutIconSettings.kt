@@ -66,6 +66,7 @@ fun AppIconCard(
         onToggleAppLabels: (Boolean) -> Unit,
         showFullAppNames: Boolean = false,
         onToggleFullAppNames: (Boolean) -> Unit = {},
+        columnsAdjustable: Boolean = true,
         phoneAppGridColumns: Int = UiPreferences.DEFAULT_PHONE_APP_GRID_COLUMNS,
         onSetPhoneAppGridColumns: (Int) -> Unit = {},
         appIconSizeStep: Int = UiPreferences.DEFAULT_APP_ICON_SIZE_STEP,
@@ -89,7 +90,7 @@ fun AppIconCard(
         lastIconSizeStep = appIconSizeStep
     }
 
-    val showColumns = !isTablet()
+    val showColumns = columnsAdjustable && !isTablet()
     // The header tile, then size, labels, icon pack and shape, plus columns and themed icons.
     val count = 5 + (if (showColumns) 1 else 0) + (if (showThemedIconsToggle) 1 else 0)
     ExpandableSegmentedGroup(

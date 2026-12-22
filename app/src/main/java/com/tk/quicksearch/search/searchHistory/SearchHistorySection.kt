@@ -65,6 +65,7 @@ import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
 import com.tk.quicksearch.search.searchScreen.shared.ResultRowDivider
 import com.tk.quicksearch.search.searchScreen.shared.ResultSegment
 import com.tk.quicksearch.search.searchScreen.shared.compactEdgeToEdge
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.LocalCompactLayoutEnabled
 import com.tk.quicksearch.shared.ui.components.AppAlertDialog
@@ -271,15 +272,26 @@ fun SearchHistorySection(
                 }
 
                 val dividerColor = SearchResultCardDefaults.dividerColor(showWallpaperBackground, overlayDividerColor)
+                val onMoreHistoryClick: () -> Unit = {
+                    keyboardOpenBeforeExpand = imeInsets.getBottom(density) > 0
+                    updateExpanded(true)
+                    keyboardController?.hide()
+                }
+                val inlineMore =
+                    inlineMoreAction(
+                        visible = showMoreHistory && displayItems.isNotEmpty(),
+                        textResId = R.string.action_more_search_history,
+                        onClick = onMoreHistoryClick,
+                    )
                 // Flat rows (card layout off) also separate the last row from More History.
-                val showMoreHistoryDivider = showMoreHistory && !cardLayoutEnabled
+                val showMoreHistoryDivider = showMoreHistory && !cardLayoutEnabled && inlineMore == null
                 displayItems.forEachIndexed { index, item ->
                     val baseShowDivider =
                         !segmented &&
                             (index < displayItems.lastIndex || showClearAllHistory || showMoreHistoryDivider)
                     // Keyed so deleting a row doesn't shift remembered row state onto its neighbours.
                     key(item.entry.stableKey) {
-                    ResultSegment(index = firstRowSegment + index, count = segmentCount) {
+                    ResultSegment(index = firstRowSegment + index, count = segmentCount, inlineMore = inlineMore) {
                     RecentSearchItemRow(
                         item = item,
                         textColor = textColor,
@@ -328,12 +340,7 @@ fun SearchHistorySection(
                     }
                 }
 
-                if (showMoreHistory) {
-                    val onMoreHistoryClick: () -> Unit = {
-                        keyboardOpenBeforeExpand = imeInsets.getBottom(density) > 0
-                        updateExpanded(true)
-                        keyboardController?.hide()
-                    }
+                if (showMoreHistory && inlineMore == null) {
                     if (segmented) {
                         ExpandButtonSegment(
                             index = segmentCount - 1,

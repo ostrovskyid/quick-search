@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -576,7 +577,7 @@ internal fun PersistentSearchBar(
                 outputTransformation = aliasOutputTransformation,
                 modifier =
                     Modifier
-                        .fillMaxWidth()
+                        .fillMaxWidth().heightIn(min = searchBarMinHeight())
                         .focusRequester(focusRequester)
                         .onFocusChanged { focusState ->
                             numberPad?.onFieldFocusChanged(focusState.isFocused)
@@ -632,6 +633,7 @@ internal fun PersistentSearchBar(
                         }
                         .animateContentSize(),
                 shape = barShape,
+                contentPadding = searchBarContentPadding(),
                 placeholder = {
                     AnimatedContent(
                         targetState =

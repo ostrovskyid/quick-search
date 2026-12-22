@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.pm
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,7 @@ import com.tk.quicksearch.search.searchScreen.LocalOverlayResultCardColor
 import com.tk.quicksearch.search.searchScreen.SearchScreenConstants
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.shared.ResultRowDivider
 import com.tk.quicksearch.search.searchScreen.shared.ResultSegment
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
@@ -34,7 +36,6 @@ import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import com.tk.quicksearch.shared.util.hapticConfirm
 
-private const val ROW_MIN_HEIGHT_DP = 52
 
 /** Opens an item, from [rememberPMOpener]; null outside the search screen. */
 internal val LocalPMOpener = compositionLocalOf<((PMItem) -> Unit)?> { null }
@@ -86,7 +87,7 @@ internal fun PMRow(item: PMItem, onClick: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
+                .heightIn(min = resultRowMinHeight())
                 .clickable(role = Role.Button) {
                     hapticConfirm(view)()
                     onClick()
@@ -102,7 +103,7 @@ internal fun PMRow(item: PMItem, onClick: () -> Unit) {
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = rememberQueryHighlightedText(item.title),

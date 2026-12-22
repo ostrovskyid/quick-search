@@ -38,6 +38,13 @@ internal fun AppSettingsCatalogBuilder.addToggleAndInlineSettings(context: Conte
         keywords = listOf("cards", "card layout", "background", "full width", "dense", "flat"),
     )
     addToggle(
+        id = "app_toggle_super_compact_layout",
+        titleRes = R.string.settings_super_compact_title,
+        descriptionRes = R.string.settings_super_compact_desc,
+        toggleKey = AppSettingsToggleKey.SUPER_COMPACT_LAYOUT,
+        keywords = listOf("grid", "rows", "columns", "dense", "layout", "apps per row"),
+    )
+    addToggle(
         id = "app_toggle_unified_pinned_items",
         titleRes = R.string.settings_unified_pinned_items_title,
         descriptionRes = R.string.settings_unified_pinned_items_desc,

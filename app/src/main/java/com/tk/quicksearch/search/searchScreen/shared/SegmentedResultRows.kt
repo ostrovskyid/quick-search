@@ -48,17 +48,12 @@ internal fun resultRowsContainerVerticalPadding(value: Dp): Dp =
     if (!LocalCompactLayoutEnabled.current) resultRowsContainerPadding(value) else 0.dp
 
 /**
- * Space between a flat result row and the dividers above and below it. Pinned items, section results,
- * Top Matches, and Search History all use it, so a row is the same height wherever it shows.
- */
-internal val CompactResultRowInset = 3.dp
-
-/**
  * One row of a result list. Segmented, it becomes a tile at [index] of [count] (including More).
- * Flat rows keep the same space on both sides: [CompactResultRowInset], or the stack's larger divider
+ * Flat rows keep the same space on both sides: [compactResultRowInset], or the stack's larger divider
  * inset with [roomyCompactInset] (At a Glance). Rows that come and go in place pass
  * [cornerIndex] and [cornerCount] to place their corners separately from their spacing; their
  * outer corners then morph when the tile becomes (or stops being) the first or last.
+ * With [inlineMore], the last row before the More slot carries the More arrow itself.
  */
 @Composable
 internal fun ResultSegment(
@@ -69,6 +64,7 @@ internal fun ResultSegment(
     roomyCompactInset: Boolean = false,
     cornerIndex: Int? = null,
     cornerCount: Int? = null,
+    inlineMore: InlineMoreAction? = null,
     content: @Composable () -> Unit,
 ) {
     val style = LocalSegmentedRowsStyle.current
@@ -76,8 +72,10 @@ internal fun ResultSegment(
         if (!LocalCompactLayoutEnabled.current) {
             content()
         } else {
-            val inset = if (roomyCompactInset) LocalCardlessStackSpacing.current / 2 else CompactResultRowInset
-            Box(modifier = Modifier.fillMaxWidth().padding(vertical = inset)) { content() }
+            val inset = compactResultRowInset(roomy = roomyCompactInset)
+            Box(modifier = Modifier.fillMaxWidth().padding(vertical = inset)) {
+                InlineMoreRow(inlineMore.takeIf { index == count - 2 }, content)
+            }
         }
         return
     }

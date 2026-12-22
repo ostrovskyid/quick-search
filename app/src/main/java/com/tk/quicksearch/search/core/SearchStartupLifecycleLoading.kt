@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.core
 
+import com.tk.quicksearch.search.apps.effectivePhoneAppGridColumns
+import com.tk.quicksearch.search.apps.homeAppRowCount
 import com.tk.quicksearch.search.apps.AppIconShape
 import com.tk.quicksearch.search.apps.AppSuggestionTabType
 import com.tk.quicksearch.search.data.userAppPreferences.StartupPreferencesFacade
@@ -209,8 +211,8 @@ private suspend fun SearchStartupLifecycleDelegate.prepareSnapshotSuggestions():
     val recents = home.recentApps.takeIf { it.isNotEmpty() } ?: return null
     val pinnedKeys = userPreferences.getPinnedPackages()
     val gridItemCount =
-        SearchScreenConstants.ROW_COUNT *
-            getAppGridColumns(applicationProvider(), userPreferences.getPhoneAppGridColumns())
+        config.homeAppRowCount *
+            getAppGridColumns(applicationProvider(), config.effectivePhoneAppGridColumns)
     prefetchAppIconRequests(
         context = applicationProvider(),
         requests = recents.take(gridItemCount).map { AppIconRequest(it.packageName, it.userHandleId) },
@@ -342,6 +344,7 @@ internal fun SearchStartupLifecycleDelegate.applyStartupPreferences(
                 customImageUri = snapshot.customImageUri,
                 showFolders = snapshot.showFolders,
                 booleanSettings = prefs.booleanSettings,
+                superCompactGrid = prefs.superCompactGrid,
                 showSystemFiles = snapshot.showSystemFiles,
                 folderWhitelistPatterns = snapshot.folderWhitelistPatterns,
                 folderBlacklistPatterns = snapshot.folderBlacklistPatterns,

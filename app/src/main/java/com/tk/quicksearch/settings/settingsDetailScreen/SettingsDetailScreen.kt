@@ -505,6 +505,10 @@ internal fun SettingsDetailLevel1Screen(
                                     ),
                                 )
                             },
+                            superCompactGrid = state.superCompactGrid,
+                            onSetSuperCompactGrid = { grid ->
+                                callbacks.onApplySettingsCommand(SettingsCommand.SuperCompactGridSetting(grid))
+                            },
                             phoneAppGridColumns = state.phoneAppGridColumns,
                             onSetPhoneAppGridColumns = { columns ->
                                 callbacks.onApplySettingsCommand(

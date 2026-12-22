@@ -121,7 +121,7 @@ it swaps in the other theme's text, surface, and outline roles, and trades `prim
 | `AppColorPalette.kt` | Light/dark palette backing `AppColors`, scrim and alpha constants, composition locals |
 | `Color.kt` | Default accent (`AppAccentLight`/`AppAccentDark`) and base Material 3 schemes |
 | `ThemeColorRegistry.kt` | Per-`AppTheme` accents, gradients, themed icon colors, Material You tone slots |
-| `HomeTextColor.kt` | `homeTextColor()` (the user's Home text override, or a wallpaper-derived foreground) and `homeBackgroundIsDark()` (the same choice as a flag, null without an image background) |
+| `HomeTextColor.kt` | `homeTextColor()` (the user's Home text override, or a wallpaper-derived foreground) and `homeBackgroundIsDark()` (the same choice as a flag, null without an image background). When the system wallpaper can't be read, `resolveImageBackgroundIsDark(...)` falls back to its system colors, then the theme; the theme decides first when the background tint is over 50% |
 | `ItemMenuAccent.kt` | `contrastingItemMenuAccent(...)`, which strengthens the accent until it reaches 4.5:1 on popup surfaces (backs `ItemMenuActiveIconTint`) |
 
 Main `AppColors` groups:
@@ -332,6 +332,19 @@ mode.
 
 ## Layout modes
 
+Super Compact Mode (`SuperCompactGrid`) is an option of Compact Layout. It sets the app grid: 1–6
+Home rows and 4–7 phone columns, 4dp column gaps, and icons shrunk to fit their cell (never below the 50%
+icon size). Seven columns is the cap because narrower cells fall well under the 48dp touch target; on
+phones narrower than about 400dp, seven is already slightly under it.
+
+It also tightens Home and result rows through the helpers in `ResultRowDensity.kt`: no inset around the
+dividers, 2dp row padding, no gap between a title and its subtitle, and a 48dp minimum row height. Text
+size never changes and rows never go below the touch target. New row types must use those helpers.
+
+A section's More button becomes a 48dp arrow at the end of its last row (`inlineMoreAction`, passed to
+`ResultSegment`), so it takes no row of its own. The search bar is 48dp tall instead of 56dp, and grows
+with the text as usual (`searchBarMinHeight`). Search engine rows sit 48dp apart.
+
 Overlay, bottom search bar, One-Handed Mode, engine style, and Compact Layout are separate settings
 that combine freely. `SearchLayoutSpec` (`searchScreen/SearchLayoutSpec.kt`) resolves them into named
 decisions such as `barAtBottom` and `resultsAnchoredToBottom`. Read those in UI code instead of
@@ -505,7 +518,7 @@ settings and add a property in sorted order.
 | Component | Use for |
 |---|---|
 | `SearchResultCard`, `SearchResultCardDefaults` (`searchScreen/shared/`) | Every Home and result card. In Compact Layout (`LocalCompactLayoutEnabled` true) it drops its container and border and draws a full-width divider under each card; a bottom-anchored list instead has one above its top item (below any Home widgets; none in the overlay or above a Home app grid) and none under its bottom item. A stack with a gap other than `SpacingMedium` provides `LocalCardlessStackSpacing` |
-| `ResultSegment`, `ResultRowDivider`, `ExpandButtonSegment` (`SegmentedResultRows.kt`) | Segmented result rows: each row is its own tile when cards are on, with dividers on one card otherwise. In Compact Layout, pinned and result rows (Top Matches and Search History included) keep `CompactResultRowInset` between content and dividers, so they share one height. Sections opt in with `segmented = true` on `ExpandableResultsCard` |
+| `ResultSegment`, `ResultRowDivider`, `ExpandButtonSegment` (`SegmentedResultRows.kt`) | Segmented result rows: each row is its own tile when cards are on, with dividers on one card otherwise. In Compact Layout, pinned and result rows (Top Matches and Search History included) keep `compactResultRowInset()` between content and dividers, so they share one height. Sections opt in with `segmented = true` on `ExpandableResultsCard` |
 | `ExpandButton`, `CollapseButton` | A section's More and Collapse actions: chevron and `labelLarge` in `primary` |
 | `SectionActionPill` | The Collapse button's frosted pill, reused by other section actions that should match it; `compact` gives a 36dp size with a 16dp icon (All Apps) |
 | `InformationCard`, `InformationCardFooter` | Tool and AI answer cards. The footer is the Material card action area: source at the start, outlined 20dp `IconButton`s with tooltips at the end |

@@ -42,6 +42,7 @@ fun FontSizeCard(
         onHomeTextColorChange: (HomeTextColor) -> Unit,
         backgroundSource: BackgroundSource,
         customImageUri: String?,
+        wallpaperBackgroundAlpha: Float,
         compactLayoutEnabled: Boolean = false,
         expanded: Boolean = true,
         onExpandedChange: (Boolean) -> Unit = {},
@@ -82,6 +83,7 @@ fun FontSizeCard(
                         onColorSelected = onHomeTextColorChange,
                         backgroundSource = backgroundSource,
                         customImageUri = customImageUri,
+                        wallpaperBackgroundAlpha = wallpaperBackgroundAlpha,
                         compactLayoutEnabled = compactLayoutEnabled,
                 )
             }

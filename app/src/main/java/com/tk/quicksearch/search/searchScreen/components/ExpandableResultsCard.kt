@@ -132,8 +132,3 @@ internal fun Modifier.topPredictedRowContainer(
             shape = shape,
         )
         .clip(shape)
-
-/** Vertical padding for a result row; halved when the card layout is off so flat rows sit closer. */
-@Composable
-internal fun resultRowVerticalPadding(base: Dp): Dp =
-    if (!LocalCompactLayoutEnabled.current) base else base / 2

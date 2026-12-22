@@ -331,6 +331,7 @@ internal object SearchViewModelInitialStateFactory {
                 phoneAppGridColumns =
                     startupSnapshot?.phoneAppGridColumns
                         ?: startupPreferencesReader.getPhoneAppGridColumns(),
+                superCompactGrid = startupPreferencesReader.getSuperCompactGrid(),
                 appIconShape = startupPreferencesReader.getAppIconShape(),
                 themedIconsEnabled = startupPreferencesReader.isThemedIconsEnabled(),
                 deviceThemeEnabled = startupPreferencesReader.isDeviceThemeEnabled(),

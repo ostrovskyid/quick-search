@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.searchScreen
 
+import com.tk.quicksearch.search.apps.effectivePhoneAppGridColumns
+import com.tk.quicksearch.search.apps.homeAppRowCount
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
@@ -90,12 +92,12 @@ internal fun rememberDerivedState(state: SearchUiState): DerivedState {
     // Pinned shortcuts shown in the app grid do not also render as a pinned section.
     val hasPinnedAppShortcuts =
         state.pinnedAppShortcuts.isNotEmpty() && !state.pinnedAppShortcutsInAppGrid
-    val columns = getAppGridColumns(state.phoneAppGridColumns)
+    val columns = getAppGridColumns(state.effectivePhoneAppGridColumns)
     val visibleRowCount =
         if (isSearching) {
             state.appResultRowCount
         } else {
-            SearchScreenConstants.ROW_COUNT
+            state.homeAppRowCount
         }
     // Load a large number of apps to ensure the grid is always filled
     val visibleAppLimit = visibleRowCount * columns

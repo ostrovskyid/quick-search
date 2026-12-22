@@ -13,6 +13,7 @@ These are separate settings, and any combination is possible.
 | One-Handed Mode | `oneHandedMode` | Anchors results to the bottom in reverse order. It does not move the bar |
 | Search Engines Style | `isSearchEngineCompactMode` | Compact: a strip above the keyboard (`searchEngines/engineStrip/`). Inline: cards in the results (`searchEngines/engineCards/`) |
 | Compact Layout | `cardLayoutEnabled` (false when on), `LocalCompactLayoutEnabled` (true when on) | Drops the cards around results. Unrelated to compact engines |
+| Super Compact Mode | `superCompactGrid`, read through `activeSuperCompactGrid` | An option of Compact Layout, ignored while that is off. Sets the app grid's rows and phone columns, tightens its column gap, shrinks icons that no longer fit, tightens Home, result, and engine rows (`ResultRowDensity.kt`), moves More into the last result row (`InlineMoreAction.kt`), and makes the search bar 48dp tall (`searchBarMinHeight`) |
 
 Pinned glance mode (`PinnedGlanceMode.kt`) is an overlay with no search bar at all.
 

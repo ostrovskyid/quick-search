@@ -183,8 +183,12 @@ class AppSettingsSearchHandler(
                     userPreferences.isBooleanSettingEnabled(BooleanSettings.AUTO_OPEN_TOP_RESULT.setting)
                 AppSettingVisibilityRule.AUTO_OPEN_SEARCH_ENGINE ->
                     userPreferences.isBooleanSettingEnabled(BooleanSettings.AUTO_OPEN_TOP_RESULT.setting)
-                AppSettingVisibilityRule.HOME_SECTION_TITLES ->
-                    !userPreferences.isCardLayoutEnabled()
+                AppSettingVisibilityRule.HOME_SECTION_TITLES,
+                AppSettingVisibilityRule.SUPER_COMPACT_LAYOUT,
+                -> !userPreferences.isCardLayoutEnabled()
+                // Super Compact Mode has its own column count.
+                AppSettingVisibilityRule.APPS_PER_ROW ->
+                    userPreferences.isCardLayoutEnabled() || !userPreferences.getSuperCompactGrid().enabled
                 AppSettingVisibilityRule.OVERLAY_TRANSPARENCY ->
                     userPreferences.isOverlayModeEnabled() && !isAmoledOverlay()
             }
@@ -263,6 +267,10 @@ class AppSettingsSearchHandler(
                     AppSettingVisibilityRule.AUTO_OPEN_APPS_ONLY
                 setting.id == AUTO_OPEN_SEARCH_ENGINE_ID ->
                     AppSettingVisibilityRule.AUTO_OPEN_SEARCH_ENGINE
+                setting.toggleKey == AppSettingsToggleKey.SUPER_COMPACT_LAYOUT ->
+                    AppSettingVisibilityRule.SUPER_COMPACT_LAYOUT
+                setting.toggleKey == AppSettingsToggleKey.APPS_PER_ROW ->
+                    AppSettingVisibilityRule.APPS_PER_ROW
                 setting.id == HOME_SECTION_TITLES_ID ->
                     AppSettingVisibilityRule.HOME_SECTION_TITLES
                 setting.id == OPEN_KEYBOARD_BUTTON_ID ->

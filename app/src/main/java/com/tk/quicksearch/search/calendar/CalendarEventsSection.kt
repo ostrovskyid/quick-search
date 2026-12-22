@@ -1,5 +1,7 @@
 package com.tk.quicksearch.search.calendar
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -57,7 +59,7 @@ import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVertical
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenu
 import com.tk.quicksearch.shared.ui.components.AppDropdownMenuDivider
@@ -69,7 +71,6 @@ import com.tk.quicksearch.shared.ui.theme.DesignTokens
 import kotlinx.coroutines.delay
 import com.tk.quicksearch.shared.util.hapticConfirm
 
-private const val ROW_MIN_HEIGHT_DP = 52
 private const val EXPANDED_ROWS_PAGE_SIZE = 30
 private val EXPANDED_ROWS_PREFETCH_DISTANCE = 600.dp
 
@@ -236,6 +237,15 @@ fun CalendarEventsSection(
             val leadingGlanceSegment = if (showGlanceContent && glanceContentFirst) 1 else 0
             val segmentCount = displayEvents.size + (if (showGlanceContent) 1 else 0) +
                 (if (cardState.shouldShowExpandButton) 1 else 0)
+            // Only when an event is the last row: glance rows below the events keep the full button.
+            val inlineMore =
+                com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction(
+                    visible =
+                        cardState.shouldShowExpandButton && displayEvents.isNotEmpty() &&
+                            (!showGlanceContent || glanceContentFirst),
+                    textResId = R.string.action_expand_more_events,
+                    onClick = onExpandClick,
+                )
             Column(
                 modifier =
                     Modifier.fillMaxWidth()
@@ -289,6 +299,7 @@ fun CalendarEventsSection(
                                         staying?.let { stayingList ->
                                             stayingCount + (if (stayingList[index]) 0 else 1) + leadingGlanceSegment + trailingSegments
                                         },
+                                    inlineMore = inlineMore,
                                 ) {
                                     CalendarEventRow(
                                         event = event,
@@ -336,7 +347,7 @@ fun CalendarEventsSection(
                     glanceContent.invoke(true, cardState.shouldShowExpandButton)
                 }
 
-                if (cardState.shouldShowExpandButton) {
+                if (cardState.shouldShowExpandButton && inlineMore == null) {
                     ExpandButtonDivider(showWallpaperBackground)
                     ExpandButtonSegment(
                         index = segmentCount - 1,
@@ -380,7 +391,7 @@ internal fun CalendarEventRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
+                .heightIn(min = resultRowMinHeight())
                 .topPredictedRowContainer(isTopPredicted = isPredicted)
                 .combinedClickable(
                     role = Role.Button,
@@ -410,7 +421,7 @@ internal fun CalendarEventRow(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text = rememberQueryHighlightedText(event.title),

@@ -103,6 +103,8 @@ fun AppearanceSettingsSection(
         onToggleAppLabels: (Boolean) -> Unit,
         showFullAppNames: Boolean = false,
         onToggleFullAppNames: (Boolean) -> Unit = {},
+        superCompactGrid: com.tk.quicksearch.search.apps.SuperCompactGrid = com.tk.quicksearch.search.apps.SuperCompactGrid(),
+        onSetSuperCompactGrid: (com.tk.quicksearch.search.apps.SuperCompactGrid) -> Unit = {},
         phoneAppGridColumns: Int = com.tk.quicksearch.search.data.preferences.UiPreferences.DEFAULT_PHONE_APP_GRID_COLUMNS,
         onSetPhoneAppGridColumns: (Int) -> Unit = {},
         appIconSizeStep: Int = com.tk.quicksearch.search.data.preferences.UiPreferences.DEFAULT_APP_ICON_SIZE_STEP,
@@ -185,6 +187,7 @@ fun AppearanceSettingsSection(
                     onHomeTextColorChange = onHomeTextColorChange,
                     backgroundSource = backgroundSource,
                     customImageUri = customImageUri,
+                    wallpaperBackgroundAlpha = wallpaperBackgroundAlpha,
                     compactLayoutEnabled = compactLayoutEnabled,
                     expanded = fontCardExpanded,
                     onExpandedChange = { expanded ->
@@ -315,7 +318,7 @@ fun AppearanceSettingsSection(
                         layoutCardExpanded = expanded
                         gesturePreferences.setAppearanceCardExpanded(CARD_LAYOUT, expanded)
                     },
-                    tileCount = 1 + layoutToggles.size,
+                    tileCount = 1 + layoutToggles.size + (if (compactLayoutEnabled) 1 else 0),
                     firstTileContent = null,
             ) {
                 AnimatedSegmentedTiles(firstIndex = 1) {
@@ -345,6 +348,14 @@ fun AppearanceSettingsSection(
                                         subtitle = stringResource(descRes),
                                         checked = toggle.first,
                                         onCheckedChange = toggle.second,
+                                )
+                            }
+                        }
+                        if (titleRes == R.string.settings_compact_layout_title) {
+                            tile(visible = compactLayoutEnabled, key = "super_compact") {
+                                SuperCompactTileContent(
+                                        grid = superCompactGrid,
+                                        onGridChange = onSetSuperCompactGrid,
                                 )
                             }
                         }
@@ -420,6 +431,8 @@ fun AppearanceSettingsSection(
                     onToggleAppLabels = onToggleAppLabels,
                     showFullAppNames = showFullAppNames,
                     onToggleFullAppNames = onToggleFullAppNames,
+                    // Super Compact Mode has its own column count.
+                    columnsAdjustable = !(compactLayoutEnabled && superCompactGrid.enabled),
                     phoneAppGridColumns = phoneAppGridColumns,
                     onSetPhoneAppGridColumns = onSetPhoneAppGridColumns,
                     appIconSizeStep = appIconSizeStep,

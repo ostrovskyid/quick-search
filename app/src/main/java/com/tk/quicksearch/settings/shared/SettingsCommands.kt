@@ -1,5 +1,6 @@
 package com.tk.quicksearch.settings.shared
 
+import com.tk.quicksearch.search.core.setSuperCompactGrid
 import com.tk.quicksearch.search.appSettings.AppSettingsToggleKey
 import com.tk.quicksearch.search.appSettings.BooleanSetting
 import com.tk.quicksearch.search.core.AccentColorMode
@@ -55,6 +56,8 @@ sealed interface SettingsCommand {
     ) : SettingsCommand
 
     data class PhoneAppGridColumns(val columns: Int) : SettingsCommand
+
+    data class SuperCompactGridSetting(val grid: com.tk.quicksearch.search.apps.SuperCompactGrid) : SettingsCommand
 
     data class AppIconSizeStep(val step: Int) : SettingsCommand
 
@@ -118,6 +121,8 @@ internal fun SearchViewModel.applySettingsCommand(command: SettingsCommand) {
                 AppSettingsToggleKey.ONE_HANDED_MODE -> setOneHandedMode(command.enabled)
                 AppSettingsToggleKey.BOTTOM_SEARCHBAR -> setBottomSearchBarEnabled(command.enabled)
                 AppSettingsToggleKey.COMPACT_LAYOUT -> setCardLayoutEnabled(!command.enabled)
+                AppSettingsToggleKey.SUPER_COMPACT_LAYOUT ->
+                    setSuperCompactGrid(configState.value.superCompactGrid.copy(enabled = command.enabled))
                 AppSettingsToggleKey.UNIFIED_PINNED_ITEMS ->
                     setUnifiedPinnedItemsEnabled(command.enabled)
                 AppSettingsToggleKey.PINNED_APP_SHORTCUTS_IN_APP_GRID ->
@@ -215,6 +220,7 @@ internal fun SearchViewModel.applySettingsCommand(command: SettingsCommand) {
         is SettingsCommand.TopMatchesSectionEnabled ->
             setTopMatchesSectionEnabled(command.section, command.enabled)
         is SettingsCommand.PhoneAppGridColumns -> setPhoneAppGridColumns(command.columns)
+        is SettingsCommand.SuperCompactGridSetting -> setSuperCompactGrid(command.grid)
         is SettingsCommand.AppIconSizeStep -> setAppIconSizeStep(command.step)
         is SettingsCommand.SearchEngineCompactRowCount ->
             setSearchEngineCompactRowCount(command.rowCount)
@@ -252,6 +258,7 @@ internal fun SearchUiState.isAppSettingToggleEnabled(toggleKey: AppSettingsToggl
         AppSettingsToggleKey.ONE_HANDED_MODE -> oneHandedMode
         AppSettingsToggleKey.BOTTOM_SEARCHBAR -> bottomSearchBarEnabled
         AppSettingsToggleKey.COMPACT_LAYOUT -> !cardLayoutEnabled
+        AppSettingsToggleKey.SUPER_COMPACT_LAYOUT -> superCompactGrid.enabled
         AppSettingsToggleKey.UNIFIED_PINNED_ITEMS -> unifiedPinnedItemsEnabled
         AppSettingsToggleKey.PINNED_APP_SHORTCUTS_IN_APP_GRID -> pinnedAppShortcutsInAppGrid
         AppSettingsToggleKey.SHOW_STATUS_BAR -> showStatusBar

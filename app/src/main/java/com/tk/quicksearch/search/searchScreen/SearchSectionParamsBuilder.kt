@@ -1,5 +1,6 @@
 package com.tk.quicksearch.search.searchScreen
 
+import com.tk.quicksearch.search.apps.effectivePhoneAppGridColumns
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.tk.quicksearch.search.appSettings.AppSettingResult
@@ -525,7 +526,7 @@ internal fun buildSectionParams(
             derivedState.isSearching, state.hasUsagePermission, state.selectedAppSuggestionTab,
             state.appSuggestionsEnabled, state.enabledAppSuggestionTabs, derivedState.hasAppResults,
             state.showAllAppsButton, derivedState.pinnedPackageNames, state.disabledAppShortcutIds,
-            derivedState.visibleRowCount, state.phoneAppGridColumns, state.appIconSizeStep,
+            derivedState.visibleRowCount, state.effectivePhoneAppGridColumns, state.appIconSizeStep,
             state.selectedIconPackPackage, state.appIconShape, state.themedIconsEnabled, state.showAppLabels,
             state.oneHandedMode, state.isInitializing, state.startupPhase, state.showWallpaperBackground,
             state.notificationDotsEnabled, state.notificationCountsEnabled, state.showUpdateCard, state.isUpdateReadyToInstall,
@@ -575,7 +576,7 @@ internal fun buildSectionParams(
                 getAppNickname = getAppNickname,
                 getAppTrigger = getAppTrigger,
                 rowCount = derivedState.visibleRowCount,
-                phoneColumnOverride = state.phoneAppGridColumns,
+                phoneColumnOverride = state.effectivePhoneAppGridColumns,
                 appIconSizeStep = state.appIconSizeStep,
                 iconPackPackage = state.selectedIconPackPackage,
                 appIconShape = state.appIconShape,

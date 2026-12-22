@@ -1,11 +1,15 @@
 package com.tk.quicksearch.search.appSettings
 
+import com.tk.quicksearch.search.searchScreen.shared.resultRowTextSpacing
+import com.tk.quicksearch.search.searchScreen.shared.resultRowMinHeight
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import com.tk.quicksearch.shared.ui.components.ChoiceOption
 import com.tk.quicksearch.shared.ui.components.ConnectedChoiceGroup
 import com.tk.quicksearch.shared.ui.components.AppSwitch
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonSegment
+import com.tk.quicksearch.search.searchScreen.shared.LocalInlineMoreShown
+import com.tk.quicksearch.search.searchScreen.shared.inlineMoreAction
 import com.tk.quicksearch.search.searchScreen.shared.segmentedRowsActive
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerPadding
 import com.tk.quicksearch.search.searchScreen.shared.resultRowsContainerVerticalPadding
@@ -54,7 +58,7 @@ import com.tk.quicksearch.search.searchScreen.SearchScreenConstants
 import com.tk.quicksearch.search.searchScreen.components.ExpandableResultsCard
 import com.tk.quicksearch.search.searchScreen.components.ExpandButtonDivider
 import com.tk.quicksearch.search.searchScreen.components.topPredictedRowContainer
-import com.tk.quicksearch.search.searchScreen.components.resultRowVerticalPadding
+import com.tk.quicksearch.search.searchScreen.shared.resultRowVerticalPadding
 import com.tk.quicksearch.search.searchScreen.components.rememberQueryHighlightedText
 import com.tk.quicksearch.shared.ui.icons.MaterialSymbols
 import com.tk.quicksearch.shared.ui.theme.AppColors
@@ -66,7 +70,6 @@ import com.tk.quicksearch.shared.util.hapticToggle
 import kotlin.math.roundToInt
 
 private const val QUICK_SEARCH_PACKAGE_NAME = "com.tk.quicksearch"
-private const val ROW_MIN_HEIGHT = 52
 private const val ICON_SIZE = 24
 
 @Composable
@@ -142,6 +145,7 @@ fun AppSettingsResultsSection(
                 ),
         ) {
             val segmentCount = displayRows.size + if (cardState.shouldShowExpandButton) 1 else 0
+            val inlineMore = inlineMoreAction(cardState.shouldShowExpandButton, R.string.action_expand_more_app_settings, onExpandClick)
             val segmented = segmentedRowsActive()
             Column(
                 modifier =
@@ -165,7 +169,7 @@ fun AppSettingsResultsSection(
                     val showPredictedOnRow =
                         predictedAppSettingId == setting.id && !useCardLevelPrediction
 
-                    ResultSegment(index = index, count = segmentCount) {
+                    ResultSegment(index = index, count = segmentCount, inlineMore = inlineMore) {
                     AppSettingResultRow(
                         setting = setting,
                         checked = isAppSettingToggleChecked(setting),
@@ -191,7 +195,7 @@ fun AppSettingsResultsSection(
 
                 if (cardState.shouldShowExpandButton && segmented) {
                     ExpandButtonSegment(index = segmentCount - 1, count = segmentCount, onClick = onExpandClick)
-                } else if (cardState.shouldShowExpandButton) {
+                } else if (cardState.shouldShowExpandButton && inlineMore == null) {
                     ExpandButtonDivider(showWallpaperBackground)
                     ExpandButton(
                         onClick = onExpandClick,
@@ -276,7 +280,7 @@ internal fun AppSettingResultRow(
         }
     val rowModifier =
         Modifier.fillMaxWidth()
-            .heightIn(min = ROW_MIN_HEIGHT.dp)
+            .heightIn(min = resultRowMinHeight())
             .topPredictedRowContainer(isTopPredicted = isPredicted)
             .padding(vertical = resultRowVerticalPadding(if (!LocalCompactLayoutEnabled.current) DesignTokens.SpacingLarge else DesignTokens.SpacingMedium))
             .then(rowActionModifier)
@@ -301,7 +305,7 @@ internal fun AppSettingResultRow(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.TextColumnSpacing),
+            verticalArrangement = Arrangement.spacedBy(resultRowTextSpacing()),
         ) {
             Text(
                 text =
@@ -330,7 +334,7 @@ internal fun AppSettingResultRow(
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    maxLines = 2,
+                    maxLines = if (LocalInlineMoreShown.current) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -361,6 +365,8 @@ internal fun AppSettingResultRow(
                 FullAppNamesInlineCheckbox()
             } else if (checked && setting.toggleKey == AppSettingsToggleKey.COMPACT_LAYOUT) {
                 HomeSectionTitlesInlineCheckbox()
+            } else if (checked && setting.toggleKey == AppSettingsToggleKey.SUPER_COMPACT_LAYOUT) {
+                SuperCompactGridInlineSliders()
             } else if (checked && setting.toggleKey == AppSettingsToggleKey.SEARCH_ENGINE_ALIAS_SUFFIX) {
                 AliasSuffixSpaceInlineCheckbox()
             }
